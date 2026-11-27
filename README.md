@@ -25,7 +25,7 @@ flowchart LR
 - **Agents** live in [`.claude/agents/`](.claude/agents/). Each owns specific deliverables.
 - **Stage procedures** are skills in [`.claude/skills/reno-*`](.claude/skills/).
 - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
-- **Projects** live in `projects/<name>/`. Real client inputs are git-ignored.
+- **Projects** live in `projects/<name>/`. Real client projects are git-ignored wholesale; only `projects/example/` is tracked.
 
 See [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans, [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
 
@@ -62,7 +62,7 @@ Try it on the synthetic example:
 uv run reno validate projects/example
 uv run reno areas projects/example
 uv run reno render projects/example
-uv run reno model projects/example --format all
+uv run reno model projects/example --format all --preview
 ```
 
 ## Roadmap
