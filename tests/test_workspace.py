@@ -36,3 +36,14 @@ def test_cli_model_writes_all_formats(tmp_path, example_plan):
     assert main(["model", str(project), "--format", "all"]) == 0
     for ext in (".gltf", ".obj", ".mtl"):
         assert (project / f"plan{ext}").exists()
+
+
+def test_cli_model_single_level(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    project = tmp_path / "example"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "projects" / "example", project)
+    assert main(["model", str(project), "--level", "ground", "--preview"]) == 0
+    assert (project / "plan-ground.gltf").exists() and (project / "plan-ground-3d.svg").exists()
+    assert main(["model", str(project), "--level", "attic"]) == 2

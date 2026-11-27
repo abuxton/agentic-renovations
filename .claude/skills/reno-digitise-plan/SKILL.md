@@ -29,6 +29,7 @@ uv run reno validate projects/<p>
 uv run reno areas projects/<p>      # compare totals with areas printed on the sheet (allow ±5%)
 uv run reno render projects/<p>
 uv run reno model projects/<p> --preview --format all
+uv run reno model projects/<p> --level <id> --preview   # per-floor view; stacked floors hide the ground floor
 ```
 Look at `plan.svg` and `plan-3d.svg` beside the source. Fix overlaps, gaps, misplaced openings and room sizes that don't match the printed dimensions. Repeat until clean.
 

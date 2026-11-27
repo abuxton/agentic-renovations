@@ -51,7 +51,7 @@ claude                                # then: "Use the project-manager agent to 
 | `reno validate <project> [--option N]` | Validate `plan.yaml` (schema + reference checks) |
 | `reno areas <project>` | Room areas, perimeters and total floor area |
 | `reno render <project>` | Render the plan to SVG for checking against the source |
-| `reno model <project> [--format gltf\|obj\|all]` | Extrude the plan to a 3D model |
+| `reno model <project> [--format gltf\|obj\|all] [--level ID] [--preview]` | Extrude the plan to a 3D model (one level with `--level`) |
 | `reno status <project>` | Show pipeline stage status |
 
 The 3D model is built from `plan.yaml`: walls are extruded with door and window openings cut out, floors are shaded by room type, windows are glazed, and walls whose load-bearing status is **unknown** are shown in rust so they stand out. Open the `.gltf` in Blender, Sweet Home 3D (via OBJ), macOS Reality Converter, or any web glTF viewer.

@@ -82,7 +82,15 @@ def cmd_model(args: argparse.Namespace) -> int:
     plan = _load_valid(args.project, args.option)
     if plan is None:
         return 1
+    if args.level:
+        ids = [lvl["id"] for lvl in plan["levels"]]
+        if args.level not in ids:
+            log_error(f"unknown level '{args.level}'; choose from {', '.join(ids)}")
+            return 2
+        plan = {**plan, "levels": [lvl for lvl in plan["levels"] if lvl["id"] == args.level]}
     stem = args.out or _plan_path(args.project, args.option).with_suffix("")
+    if args.level and not args.out:
+        stem = stem.with_name(f"{stem.name}-{args.level}")
     outputs = [stem.with_suffix(".gltf")] if args.format in ("gltf", "all") else []
     if args.format in ("obj", "all"):
         outputs += [stem.with_suffix(".obj"), stem.with_suffix(".mtl")]
@@ -180,6 +188,7 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--format", choices=["gltf", "obj", "all"], default="gltf")
     m.add_argument("--out", type=Path, help="output path stem (extension is added)")
     m.add_argument("--preview", action="store_true", help="also write an isometric <stem>-3d.svg")
+    m.add_argument("--level", help="export one level only (outputs get a -<level> suffix)")
     m.add_argument("--dry-run", action="store_true")
 
     i = sub.add_parser("inputs", help="classify inputs and build agent-readable derivatives")
