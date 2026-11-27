@@ -39,4 +39,4 @@ fees:
 4. Over budget: give value-engineering options with savings (keep the structure, supply-only finishes, phase the work, reuse retained items).
 5. Exclusions (furniture unless scheduled, garden, unknowns behind walls) and a "Requires qualified professional" list.
 
-Use the `dataviz` skill for a budget chart if the user wants one. Do arithmetic in code (a short Python script in `./tmp/`), not by hand.
+Use the `dataviz` skill for a budget chart if the user wants one. Do arithmetic in code (a short script in `./tmp/`, run with `uv run python` so pyyaml is available), not by hand.

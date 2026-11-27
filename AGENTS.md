@@ -8,7 +8,7 @@ An agent team that turns a UK house floor plan and photos into a renovation desi
 ## Hard rules
 - **UK only, metric only, GBP.** Regulations depend on the UK nation recorded in the brief (England, Wales, Scotland or Northern Ireland).
 - **Design guidance, not sign-off.** Structural, gas, electrical, drainage, asbestos, fire and permit matters go under "Requires qualified professional". Never write DIY gas or electrical instructions.
-- **Numbers come from code.** Use `uv run reno areas` and scripts in `./tmp/`, not mental arithmetic.
+- **Numbers come from code.** Use `uv run reno areas` and scripts in `./tmp/` run with `uv run python` (the system python lacks pyyaml), not mental arithmetic.
 - **Never guess markup meanings.** Confirm a legend with the user first.
 - **Privacy.** Real projects under `projects/` are git-ignored. Don't commit them or copy their content into tracked files. No street addresses.
 - **One owner per deliverable** (see `.claude/agents/*.md`). Cross-role disagreements go in `decisions.md`.
