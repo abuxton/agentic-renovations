@@ -34,4 +34,4 @@ uv run reno model projects/<p> --level <id> --preview   # per-floor view; stacke
 Look at `plan.svg` and `plan-3d.svg` beside the source. Fix overlaps, gaps, misplaced openings and room sizes that don't match the printed dimensions. Repeat until clean.
 
 ## 5. Confirm
-Show the user the render(s), the area table, the list of assumptions (estimated rooms, wall thicknesses, unknown walls) and any rooms whose computed size differs from the printed dimension by more than 0.05 m. Apply corrections, re-run step 4, and mark the stage `done` only after confirmation.
+Run `uv run reno review projects/<p>` and point the user to `plan-review.html` (open it with `open` on macOS): source sheet, per-floor plan and 3D cutaway, and room width × depth for checking against printed sizes. Show the user the render(s), the area table, the list of assumptions (estimated rooms, wall thicknesses, unknown walls) and any rooms whose computed size differs from the printed dimension by more than 0.05 m. Apply corrections, re-run step 4, and mark the stage `done` only after confirmation.

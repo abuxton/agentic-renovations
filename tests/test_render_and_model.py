@@ -69,3 +69,12 @@ def test_cutaway_caps_wall_height(example_plan):
     mesh = build_mesh(example_plan, cutaway=1.2)
     assert max(v[1] for t in mesh.groups["wall"] for v in t) <= 1.2 + 1e-9
     assert ET.fromstring(to_isometric_svg(mesh)).tag.endswith("svg")
+
+
+def test_review_page_has_each_level_and_rooms(example_plan, tmp_path):
+    from reno.review import build_review
+
+    html = build_review(tmp_path, example_plan)
+    assert "Ground floor" in html and "Kitchen" in html
+    assert "3.50 × 4.50" in html  # kitchen bounding box
+    assert "class='est'" in html  # utility is estimated
