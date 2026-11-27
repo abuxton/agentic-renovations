@@ -57,5 +57,14 @@
 - [x] 6.1 Create `projects/example/` with synthetic brief, plan.yaml, photo index and status
 - [x] 6.2 Validate, compute areas and render the example plan; commit the SVG
 - [x] 6.3 Run the test suite and `openspec validate`
-- [ ] 6.4 Run the agent pipeline on the example project end-to-end (survey → package) and fix gaps found
+- [x] 6.4 Run the agent pipeline end-to-end (intake → package) and fix gaps found. Done on a private real project (git-ignored); fixes committed: `reno model --level`, `reno review`, label fitting, manifest `superseded` role, intake markup extents, listing URLs, VAT basis in estimates, `scripts/check_links.py`
 - [ ] 6.5 Sync `reno-*` skills and agents to `.github/` and `.opencode/` for Copilot/OpenCode
+
+## 7. Follow-ups from the first real run
+
+- [ ] 7.1 Add fixtures to the plan schema (WC, shower, kitchen runs, cupboards) so layouts and renders show them instead of notes
+- [ ] 7.2 Add an optional `orientation` (north bearing) to the plan schema and show a north arrow in renders
+- [ ] 7.3 `reno estimate`: compute totals from a rate card + quantities YAML (prelims, escalation, contingency, VAT basis) instead of per-project scripts
+- [ ] 7.4 Package export to HTML/PDF (pandoc) with embedded plans
+- [ ] 7.5 Add a `phase` field to change requests in a machine-readable register (changes.yaml) for validation
+- [ ] 7.6 Mid-run guidance: re-brief running agents when the user adds requirements (the pattern used repeatedly in the first run)

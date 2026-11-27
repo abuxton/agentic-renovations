@@ -21,6 +21,6 @@ Owner: **project-manager**. Output: `package/README.md` (optionally a PDF via pa
 | Honesty | Estimates labelled indicative; hazards "suspected"; unknown walls flagged |
 | UK fit | Nation-specific regulatory references; metric; GBP incl. VAT |
 | Coherence | Concept, schedule and estimate all use the selected option |
-| Links | Every relative link resolves (check with a short script) |
+| Links | Every relative link resolves: `uv run python scripts/check_links.py package/README.md` (run from the repo root with the project path) |
 
 Then set `status.yaml` → `state: package-ready`, package stage `done`.
