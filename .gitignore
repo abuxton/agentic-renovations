@@ -1,0 +1,21 @@
+# Agent working files
+tmp/
+
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Node
+node_modules/
+
+# Private project inputs (real house photos, floor plans, addresses) — keep out of git
+projects/*/inputs/
+!projects/example/inputs/

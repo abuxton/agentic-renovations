@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  Project: agentic-renovations — a multi-agent toolkit that takes a house floor plan
+  (image/PDF/sketch) plus room photographs and produces a renovation design package:
+  measured plan, survey of existing condition, layout options, interior design concept,
+  material/finish schedule, cost estimate, phased schedule and visual renders.
+
+  Agent roles: project-manager (orchestrator), architect, renovation-specialist,
+  interior-designer. Each role is a Claude Code subagent in .claude/agents/ and
+  owns specific deliverables in a project workspace under projects/<name>/.
+
+  Tech stack: Markdown + YAML as the canonical data format (human- and agent-readable);
+  Python 3.12 (uv) for tooling scripts; Mermaid for diagrams; SVG for plan output.
+  Claude vision models for photo/plan interpretation. Optional external tools are
+  integrated via MCP or CLI and must degrade gracefully when absent.
+
+  Conventions: kebab-case names; scripts are idempotent and support --dry-run;
+  temporary files go in ./tmp/ (git-ignored); real client inputs never committed.
+  Conventional Commits for git history.
+
+  Safety: agents give design guidance, not licensed professional sign-off. Structural,
+  electrical, gas, asbestos and permit matters must be flagged for a qualified
+  professional, never asserted as safe.
