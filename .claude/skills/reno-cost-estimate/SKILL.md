@@ -12,6 +12,9 @@ Owner: **renovation-specialist**. Output: `estimate/estimate.yaml`, `estimate/es
 - Scope: survey calls (refurbish/replace) and the selected layout's changes.
 - Finishes: `design/schedule.yaml` bands.
 - Rates: `data/rate-cards/<card>.yaml`. Print the card name, region and date. If the card is more than 12 months old or for another region, say so and widen the range.
+- **No suitable card?** (The sample card is illustrative only.) Build `estimate/rate-card-<region>-<yyyy>.yaml` in the project from published UK cost guidance. Open each page you take a figure from and record `source` (URL) and `accessed` on every rate. Apply a stated regional factor to national figures. Mark anything unsourced `source: assumption` with a reason and a wider range.
+- **VAT basis:** record `vat_basis: inclusive | exclusive | unstated` on every rate. Homeowner cost guides often quote VAT-inclusive prices: convert them to ex-VAT before the VAT step so VAT isn't counted twice. State the total effect of `unstated` rates.
+- **Reduced VAT rates:** check energy-saving materials (e.g. heat pumps, insulation) against the current gov.uk VAT Notice 708/6. Rates and end dates change.
 
 ## estimate.yaml
 ```yaml
