@@ -14,6 +14,18 @@
 - [ ] 2.6 Implement `reno status <project>` (print stage table from status.yaml)
 - [ ] 2.7 Add pytest coverage for validation, areas, render and scaffolding
 
+- [ ] 2.8 Implement `reno model` (glTF + OBJ/MTL, openings cut, unknown walls highlighted, `--preview` isometric SVG)
+- [ ] 2.9 Add tests for 3D mesh, glTF buffer consistency, OBJ indices and cutaway preview
+
+## 2a. Input ingestion
+
+- [ ] 2a.1 Extend workspace template with `inputs/notes/`, `inputs/changes/` and `changes.md`
+- [ ] 2a.2 Implement `reno inputs` manifest (folder/extension/keyword classification, preserve user edits, flag missing, report unsupported)
+- [ ] 2a.3 DOCX → Markdown derivative (standard library only)
+- [ ] 2a.4 SVG → PNG (rsvg-convert, then qlmanage) and SVG text-label extraction; HEIC → JPEG via sips; warn when converters are absent
+- [ ] 2a.5 Tests for classification, preservation, DOCX extraction and SVG labels
+- [ ] 2a.6 Tighten `.gitignore` so `projects/*/` is ignored except `projects/example/`
+
 ## 3. Agent team
 
 - [ ] 3.1 Create `.claude/agents/project-manager.md`
@@ -23,8 +35,8 @@
 
 ## 4. Domain skills
 
-- [ ] 4.1 `reno-intake` (brief questionnaire, photo index)
-- [ ] 4.2 `reno-digitise-plan` (vision extraction, scale calibration, verify loop)
+- [ ] 4.1 `reno-intake` (brief questionnaire, photo index, `reno inputs`, markup legend, change-request register)
+- [ ] 4.2 `reno-digitise-plan` (vision extraction incl. multi-level sheets, scale calibration, 2D + 3D verify loop)
 - [ ] 4.3 `reno-site-survey` (per-room condition report, red flags, retain/refurbish/replace)
 - [ ] 4.4 `reno-space-planning` (layout options, clearances, structural flags)
 - [ ] 4.5 `reno-interior-concept` (style, palette, materials, lighting, FF&E schedule)

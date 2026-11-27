@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Standard workspace layout
-Each renovation project SHALL live in `projects/<kebab-name>/` with this structure: `brief.md`, `status.yaml`, `decisions.md`, `inputs/plans/`, `inputs/photos/`, `plan.yaml`, `survey/`, `design/`, `estimate/`, `package/`.
+Each renovation project SHALL live in `projects/<kebab-name>/` with this structure: `brief.md`, `status.yaml`, `decisions.md`, `changes.md`, `inputs/plans/`, `inputs/photos/`, `inputs/notes/`, `inputs/changes/`, `plan.yaml`, `survey/`, `design/`, `estimate/`, `package/`.
 
 #### Scenario: New project scaffolded
 - **WHEN** a user runs `uv run reno new <name>`
@@ -21,9 +21,9 @@ Photos SHALL be named or mapped to rooms so that every survey finding can cite i
 - **WHEN** a photo is not in `index.yaml`
 - **THEN** the survey lists it as unmapped and the user is asked which room it shows
 
-### Requirement: Client inputs stay private
-Real client inputs (`projects/*/inputs/`) SHALL be git-ignored by default, except for the synthetic example project. Brief files MUST NOT record full street addresses.
+### Requirement: Client projects stay private
+Real client projects (`projects/*/`, both inputs and generated deliverables) SHALL be git-ignored by default, except for the synthetic `projects/example/`. Users opt a project in deliberately (or keep it in a separate private repository). Brief files MUST NOT record full street addresses.
 
 #### Scenario: Accidental staging
 - **WHEN** a user runs `git add -A` in a repo with a real project
-- **THEN** files under `projects/<real>/inputs/` are not staged
+- **THEN** nothing under `projects/<real>/` is staged

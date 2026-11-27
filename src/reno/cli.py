@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from reno import plan as plan_mod
+from reno.ingest import ingest
 from reno import workspace
 from reno.paths import PROJECTS_DIR
 from reno.model3d import build_mesh, to_gltf, to_isometric_svg, to_obj
@@ -106,6 +107,32 @@ def cmd_model(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_inputs(args: argparse.Namespace) -> int:
+    if not (args.project / "inputs").is_dir():
+        log_error(f"{args.project / 'inputs'} not found; run `reno new` first")
+        return 1
+    result = ingest(args.project, dry_run=args.dry_run)
+    prefix = "[DRY-RUN] " if args.dry_run else ""
+    for e in result.entries:
+        if e["status"] == "present":
+            extra = f"  → {', '.join(e['derived'])}" if e["derived"] else ""
+            log_info(f"{prefix}{e['role']:<15} {e['file']}{extra}")
+    for key in result.missing:
+        print(f"⚠ missing (listed in manifest, not on disk): {key}", file=sys.stderr)
+    for key, hint in result.unsupported:
+        print(f"⚠ unsupported: {key} — {hint}", file=sys.stderr)
+    for warning in result.warnings:
+        print(f"⚠ {warning}", file=sys.stderr)
+    markups = [e["file"] for e in result.entries if e["role"] == "plan-markup"
+               and str(e.get("legend", "")).startswith("UNCONFIRMED")]
+    if markups:
+        print(f"⚠ marked-up plans need a confirmed legend before use: {', '.join(markups)}",
+              file=sys.stderr)
+    if not args.dry_run:
+        log_success(f"wrote {args.project / 'inputs' / 'manifest.yaml'}")
+    return 0
+
+
 def cmd_new(args: argparse.Namespace) -> int:
     try:
         created = workspace.scaffold(args.name, args.projects_dir, dry_run=args.dry_run)
@@ -154,6 +181,11 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--out", type=Path, help="output path stem (extension is added)")
     m.add_argument("--preview", action="store_true", help="also write an isometric <stem>-3d.svg")
     m.add_argument("--dry-run", action="store_true")
+
+    i = sub.add_parser("inputs", help="classify inputs and build agent-readable derivatives")
+    i.add_argument("project", type=Path)
+    i.add_argument("--dry-run", action="store_true")
+    i.set_defaults(func=cmd_inputs)
 
     s = sub.add_parser("status", help="show pipeline stage status")
     s.add_argument("project", type=Path)

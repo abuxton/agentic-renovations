@@ -16,6 +16,8 @@ __pycache__/
 # Node
 node_modules/
 
-# Private project inputs (real house photos, floor plans, addresses) — keep out of git
-projects/*/inputs/
-!projects/example/inputs/
+# Client projects are private: ignore everything under projects/ except the synthetic example.
+# Keep real projects local or in a separate private repository.
+projects/*
+!projects/example/
+projects/example/inputs/derived/

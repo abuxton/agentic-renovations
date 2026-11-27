@@ -73,6 +73,28 @@ External projects (all optional, listed in `docs/tooling.md`): pandoc (package �
 
 - *Why*: Construction costs vary hugely by region and year; hard-coding or LLM-recalled rates would be misleading.
 
+### D8. Dependency-free 3D export (glTF + OBJ)
+`reno model` builds a triangle mesh from `plan.yaml` in pure Python and writes glTF 2.0 (embedded base64 buffer) and OBJ/MTL. Walls are boxes split around openings; floors are ear-clipped room polygons; glTF clients compute flat normals. An isometric cutaway SVG preview uses a painter's algorithm.
+
+- *Why*: glTF opens in Blender, web viewers and Apple Reality Converter (→ USDZ for AR on a phone); OBJ imports into Sweet Home 3D and most CAD tools. Zero dependencies keeps the core stack minimal, and the preview lets a vision model check its own digitisation.
+- *Alternatives*: trimesh/pygltflib (extra deps for simple geometry); Blender scripting (heavy install; kept as an optional spike for photoreal renders); FloorplanToBlender3d (image → 3D directly, skipping the validated `plan.yaml`, so measurements can't be checked).
+
+### D9. Input ingestion with a manifest and derivatives
+Inputs are sorted into `inputs/plans|photos|notes|changes/`. `reno inputs` writes `inputs/manifest.yaml` (role per file, user edits preserved) and puts agent-readable derivatives in `inputs/derived/`: DOCX → Markdown via `zipfile` + XML parsing, SVG → PNG via `rsvg-convert` or macOS `qlmanage` (plus extracted `<text>` labels), HEIC → JPEG via macOS `sips`.
+
+- *Why*: Claude reads JPG/PNG/GIF natively but not DOCX, HEIC or (visually) SVG. Doing conversion in code means every agent sees the same text and images. Folder-first classification is predictable; filename keywords (`markup`, `annotated`, `changes`) catch marked-up plans dropped in `plans/`.
+- *Alternatives*: python-docx/cairosvg/pillow-heif (more deps for small gains; can be added later); the `document-conversion` skill (still recommended for PDF and other formats).
+
+### D10. Marked-up plans become change requests via a confirmed legend
+Hand-drawn colour strokes on a plan are ambiguous (a purple line could mean a new wall, an extension line or a note). The project manager describes each mark by location, proposes a meaning, and records CRs in `changes.md` only after the user confirms the legend.
+
+- *Why*: Guessing what a mark means could send a wall removal or extension through costing as if agreed.
+
+### D11. Real projects are git-ignored wholesale
+`.gitignore` excludes `projects/*/` except `projects/example/`. Real projects are kept local or in a separate private repository.
+
+- *Why*: Generated deliverables (survey, brief, plan.yaml) contain as much personal detail as the inputs.
+
 ## Risks / Trade-offs
 
 - [Vision misreads dimensions] → Scale calibration, schema validation, SVG overlay review, mandatory user confirmation before the plan stage closes.
@@ -80,7 +102,9 @@ External projects (all optional, listed in `docs/tooling.md`): pandoc (package �
 - [Cost estimates taken as quotes] → Indicative labelling, low/expected/high range, rate-card provenance, contingency line.
 - [Privacy of client photos/plans] → `projects/*/inputs/` git-ignored; briefs store region not address.
 - [Skill drift between `.claude`, `.github`, `.opencode`] → `.claude/skills` is canonical; a later task syncs copies.
-- [Scope creep into rendering] → Rendering stays optional and behind spikes.
+- [Scope creep into rendering] → Photoreal rendering stays optional and behind spikes; the core 3D model is massing only.
+- [Painter's-algorithm preview artefacts on complex plans] → The preview is for checking only; glTF in a real viewer is the source of truth.
+- [Watermarks and dual metric/imperial labels on agent plans confuse extraction] → The digitisation skill tells agents to prefer metric, treat "max" dimensions as bounding sizes, and cross-check against the sheet's stated floor areas.
 
 ## Migration Plan
 

@@ -4,7 +4,7 @@ units: m
 scale:
   source: printed-dimension
   reference: "living room width 3.80 m printed on the agent's plan"
-source_files: [inputs/plans/ground-floor.md]
+source_files: [inputs/notes/ground-floor.md]
 levels:
   - id: ground
     name: Ground floor
