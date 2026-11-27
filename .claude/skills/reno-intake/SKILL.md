@@ -14,8 +14,10 @@ Owner: **project-manager**. Output: `brief.md`, `inputs/manifest.yaml`, `inputs/
    - `inputs/photos/`: room photos (JPG, PNG, GIF, HEIC).
    - `inputs/notes/`: descriptions of the house (TXT, MD, DOCX).
    - `inputs/changes/`: requested changes (TXT, MD, DOCX).
+   - A property listing URL (estate agent or portal): save it in `inputs/notes/listing.md`.
 3. `uv run reno inputs projects/<name>`. Read the warnings, fix roles in `inputs/manifest.yaml` with the user, re-run. For unsupported files, pass on the conversion hint (PDF → the `document-conversion` skill).
 4. Read every input: images directly, DOCX/SVG through `inputs/derived/`.
+5. If `inputs/notes/listing.md` has a URL that hasn't been fetched yet, fetch it (WebFetch) and save the description text beside it. Use it for nation, local authority, property type/age, tenure and room descriptions, and save any listing photos to `inputs/photos/` if the user agrees. The street address never goes into the brief or any deliverable.
 
 ## 2. Marked-up plans → legend
 For each `plan-markup` file, compare it with the clean plan if there is one and list every mark:
