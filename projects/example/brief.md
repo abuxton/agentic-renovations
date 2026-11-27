@@ -9,7 +9,8 @@
 
 ## Property
 - Type and approximate age: 1900s mid-terrace, two storeys plus rear single-storey outrigger
-- Region: North West England, UK
+- UK nation: England
+- Local authority and region: Greater Manchester, North West England
 - Tenure and permissions: freehold; not listed; not in a conservation area
 - Levels in scope: ground floor only
 

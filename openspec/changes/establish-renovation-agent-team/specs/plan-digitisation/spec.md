@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Plan data model
-The floor plan SHALL be stored as `plan.yaml` conforming to `schemas/plan.schema.json`. It MUST record units, scale source, levels, rooms (id, name, type, polygon in plan coordinates, ceiling height), walls (id, start, end, thickness, type, load-bearing status of `yes`/`no`/`unknown`) and openings (door/window, wall id, offset, width, height).
+The floor plan SHALL be stored as `plan.yaml` conforming to `schemas/plan.schema.json`. It MUST record units (metric only: `m` or `mm`), scale source, levels, rooms (id, name, type, polygon in plan coordinates, ceiling height), walls (id, start, end, thickness, type, load-bearing status of `yes`/`no`/`unknown`) and openings (door/window, wall id, offset, width, height).
 
 #### Scenario: Valid plan
 - **WHEN** `uv run reno validate projects/example` runs

@@ -95,6 +95,11 @@ Hand-drawn colour strokes on a plan are ambiguous (a purple line could mean a ne
 
 - *Why*: Generated deliverables (survey, brief, plan.yaml) contain as much personal detail as the inputs.
 
+### D12. UK-only, metric-only
+Every project is in the UK. The schema allows only metric units; prompts, skills and templates use UK terms (first fix / second fix, consumer unit, building control, Approved Documents) and the brief records the nation so the right building-control regime is used. Rate cards are GBP with VAT shown separately.
+
+- *Why*: A single jurisdiction keeps guidance concrete and avoids hedged, multi-country answers.
+
 ## Risks / Trade-offs
 
 - [Vision misreads dimensions] → Scale calibration, schema validation, SVG overlay review, mandatory user confirmation before the plan stage closes.
@@ -112,6 +117,6 @@ Greenfield. Rollout is incremental commits on `main` until first publish; then G
 
 ## Open Questions
 
-- Default units and regulatory context: the sample rate card and regulation notes assume UK (metric, VAT, Building Regulations) — confirm or switch to another region.
 - Should the client package also be published as a shareable web page (artifact) or kept to Markdown/PDF?
 - Which optional integration to spike first: Sweet Home 3D export or photo restyling?
+- Services design by trade (electrical, plumbing, gas) is deferred to Phase 2: `add-first-fix-trade-agents`.

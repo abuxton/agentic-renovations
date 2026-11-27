@@ -38,3 +38,14 @@ Decisions that are expensive to reverse (structural changes, relocating wet room
 #### Scenario: Layout selection
 - **WHEN** the architect presents layout options
 - **THEN** no concept or estimate work starts until the user's choice is recorded in `decisions.md`
+
+### Requirement: UK jurisdiction and metric units
+All agents SHALL work to UK regulations and standards and use metric units only (m, mm, m²) and GBP. Regulatory references MUST name the nation's regime (England, Wales, Scotland or Northern Ireland) taken from the brief, and MUST be presented as pointers for a professional or building control to confirm.
+
+#### Scenario: Imperial dimensions on a plan
+- **WHEN** a plan prints "3.40m (11'2\")"
+- **THEN** only 3.40 m is used and recorded
+
+#### Scenario: Scottish property
+- **WHEN** the brief's nation is Scotland
+- **THEN** agents refer to building warrants and the Scottish Technical Handbooks, not English Approved Documents or Part P

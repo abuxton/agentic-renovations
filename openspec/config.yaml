@@ -19,6 +19,19 @@ context: |
   temporary files go in ./tmp/ (git-ignored); real client inputs never committed.
   Conventional Commits for git history.
 
+  Jurisdiction: ALL projects are in the United Kingdom. Use UK regulations and standards
+  and metric units only (m, mm, m²; GBP; VAT). Estate-agent plans often print feet/inches
+  alongside metres: always use the metric figures. Building control differs by nation:
+  England and Wales use the Building Regulations 2010 Approved Documents (Wales has its own
+  versions), Scotland uses building warrants and the Technical Handbooks, Northern Ireland
+  uses the Building Regulations (NI) Technical Booklets. Other UK regimes agents must
+  consider: planning permission / permitted development / listed building consent,
+  Party Wall etc. Act 1996 (England and Wales), CDM 2015 (domestic clients), Control of
+  Asbestos Regulations 2012, Gas Safety (Installation and Use) Regulations 1998 (Gas Safe
+  registered engineers only), BS 7671 wiring regulations and Part P notification
+  (England), Water Supply (Water Fittings) Regulations 1999. Regulatory statements are
+  pointers to verify (doublecheck skill), not legal advice.
+
   Safety: agents give design guidance, not licensed professional sign-off. Structural,
   electrical, gas, asbestos and permit matters must be flagged for a qualified
   professional, never asserted as safe.

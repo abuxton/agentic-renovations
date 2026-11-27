@@ -1,6 +1,6 @@
 # Brief — {{project}}
 
-> Owned by: project-manager. Completed during `reno-intake`. Record region only, never a full address.
+> Owned by: project-manager. Completed during `reno-intake`. UK projects only, metric units. Record nation/area only, never a street address.
 
 ## Household
 - Occupants (adults / children / pets):
@@ -9,8 +9,9 @@
 
 ## Property
 - Type and approximate age (e.g. 1900s mid-terrace, 1970s bungalow):
-- Region (for regulations and costs):
-- Tenure and permissions (freehold / leasehold / rented; listed, conservation area, HOA):
+- UK nation (England / Wales / Scotland / Northern Ireland):
+- Local authority and region (for building control, planning and costs):
+- Tenure and permissions (freehold / leasehold; listed building, conservation area, Article 4 direction, covenants):
 - Levels in scope:
 
 ## Goals
@@ -34,7 +35,7 @@
 - Dislikes:
 
 ## Budget and timeline
-- Budget range (excl. furniture / incl. furniture):
+- Budget range in £, incl. VAT (excl. furniture / incl. furniture):
 - Contingency the household can hold back (%, default 15):
 - Target start / must-finish-by:
 

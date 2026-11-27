@@ -8,7 +8,7 @@ Each renovation project SHALL live in `projects/<kebab-name>/` with this structu
 - **THEN** the directory tree and template files are created, and re-running the command changes nothing (idempotent)
 
 ### Requirement: Structured brief
-Intake SHALL produce `brief.md` capturing occupants and needs, goals, rooms in scope, budget range and contingency, timeline, style preferences, must-keep items, constraints (tenure, listed/heritage status, HOA, accessibility) and location (region only, for regulation and cost context).
+Intake SHALL produce `brief.md` capturing occupants and needs, goals, rooms in scope, budget range and contingency, timeline, style preferences, must-keep items, constraints (tenure, listed/heritage status, HOA, accessibility) and location (UK nation, local authority and region only, for regulation and cost context; never a street address).
 
 #### Scenario: Incomplete brief
 - **WHEN** budget or rooms-in-scope are missing from the brief
