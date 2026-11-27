@@ -78,3 +78,22 @@ def test_review_page_has_each_level_and_rooms(example_plan, tmp_path):
     assert "Ground floor" in html and "Kitchen" in html
     assert "3.50 × 4.50" in html  # kitchen bounding box
     assert "class='est'" in html  # utility is estimated
+
+
+def test_review_uses_manifest_roles(example_plan, tmp_path):
+    import yaml
+
+    from reno.review import build_review
+
+    plans = tmp_path / "inputs" / "plans"
+    plans.mkdir(parents=True)
+    for name in ("listing.jpg", "old.png", "markup.png"):
+        (plans / name).write_bytes(b"x")
+    (tmp_path / "inputs" / "manifest.yaml").write_text(yaml.safe_dump({"files": [
+        {"file": "plans/markup.png", "role": "plan-markup"},
+        {"file": "plans/old.png", "role": "superseded"},
+        {"file": "plans/listing.jpg", "role": "plan"},
+    ]}))
+    html = build_review(tmp_path, example_plan)
+    assert "old.png" not in html
+    assert html.index("listing.jpg") < html.index("markup.png")

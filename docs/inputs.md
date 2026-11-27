@@ -11,7 +11,7 @@ All projects are UK-based and metric. Put files under `projects/<name>/inputs/`,
 | `changes/` | Requested changes and wish lists | TXT, MD, DOCX | `change-request` |
 | `notes/listing.md` | Property listing URL (estate agent/portal), fetched at intake | MD | `description` |
 
-`reno inputs` writes `inputs/manifest.yaml` (edit roles freely; re-runs keep your edits) and agent-readable derivatives in `inputs/derived/`:
+`reno inputs` writes `inputs/manifest.yaml` (edit roles freely; re-runs keep your edits; set `role: superseded` to keep a file but have agents and `reno review` ignore it) and agent-readable derivatives in `inputs/derived/`:
 
 - DOCX → Markdown (standard library)
 - SVG → PNG (`rsvg-convert` from librsvg, or macOS `qlmanage`) plus `*.labels.txt` with the SVG's text

@@ -5,6 +5,8 @@ from __future__ import annotations
 from html import escape
 from pathlib import Path
 
+import yaml
+
 from reno.model3d import build_mesh, to_isometric_svg
 from reno.plan import area_unit, polygon_area, polygon_perimeter
 from reno.render import render_svg
@@ -24,7 +26,20 @@ ol li{margin:4px 0}.note{color:#555;font-size:12px}
 
 
 def _source_images(project: Path) -> list[Path]:
-    plans = project / "inputs" / "plans"
+    """Plans to show: from the manifest when present (role plan, then plan-markup; other roles such
+    as `superseded` are skipped), otherwise every image in inputs/plans/."""
+    inputs = project / "inputs"
+    manifest = inputs / "manifest.yaml"
+    if manifest.exists():
+        files = (yaml.safe_load(manifest.read_text()) or {}).get("files", [])
+        order = {"plan": 0, "plan-markup": 1}
+        chosen = sorted(
+            (e for e in files if e.get("role") in order and e.get("status") != "missing"),
+            key=lambda e: (order[e["role"]], e["file"]),
+        )
+        paths = [inputs / e["file"] for e in chosen]
+        return [p for p in paths if p.exists() and p.suffix.lower() in IMAGE_EXT]
+    plans = inputs / "plans"
     if not plans.is_dir():
         return []
     return sorted(p for p in plans.iterdir() if p.suffix.lower() in IMAGE_EXT)
