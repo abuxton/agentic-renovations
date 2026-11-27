@@ -1,0 +1,29 @@
+# AGENTS.md — agentic-renovations
+
+Local overrides to `~/AGENTS.md`. This repo uses OpenSpec (`openspec/`) and Conventional Commits.
+
+## What this repo is
+An agent team that turns a UK house floor plan and photos into a renovation design package. Read [README.md](README.md), then [docs/workflow.md](docs/workflow.md).
+
+## Hard rules
+- **UK only, metric only, GBP.** Regulations depend on the UK nation recorded in the brief (England, Wales, Scotland or Northern Ireland).
+- **Design guidance, not sign-off.** Structural, gas, electrical, drainage, asbestos, fire and permit matters go under "Requires qualified professional". Never write DIY gas or electrical instructions.
+- **Numbers come from code.** Use `uv run reno areas` and scripts in `./tmp/`, not mental arithmetic.
+- **Never guess markup meanings.** Confirm a legend with the user first.
+- **Privacy.** Real projects under `projects/` are git-ignored. Don't commit them or copy their content into tracked files. No street addresses.
+- **One owner per deliverable** (see `.claude/agents/*.md`). Cross-role disagreements go in `decisions.md`.
+
+## Where things are
+| Path | What |
+|---|---|
+| `.claude/agents/` | project-manager, architect, renovation-specialist, interior-designer |
+| `.claude/skills/reno-*/` | Stage procedures |
+| `schemas/plan.schema.json` | Geometry model |
+| `src/reno/` | CLI: `new`, `inputs`, `validate`, `areas`, `render`, `model`, `status` |
+| `templates/project/` | Workspace template |
+| `data/rate-cards/` | Cost rates (sample is illustrative only) |
+| `docs/` | Workflow, inputs, tooling catalogue, spikes |
+| `openspec/changes/` | Active changes. Phase 1: `establish-renovation-agent-team`; Phase 2: `add-first-fix-trade-agents` |
+
+## Developing
+`uv sync && uv run pytest`. Scripts are idempotent; anything that writes supports `--dry-run`. Temporary files go in `./tmp/` (git-ignored).

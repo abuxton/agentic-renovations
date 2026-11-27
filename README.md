@@ -1,6 +1,8 @@
 # agentic-renovations
 
-A team of AI agents (project manager, architect, renovation specialist and interior designer) that turns a **house floor plan and room photos** into a **first-pass renovation design package**: a measured plan, 2D and 3D models, a condition survey, layout options, an interior concept, finish schedule, indicative cost estimate and phased build plan.
+A team of AI agents (project manager, architect, renovation specialist and interior designer) that turns a **UK house floor plan and room photos** into a **first-pass renovation design package**: a measured plan, 2D and 3D models, a condition survey, layout options, an interior concept, finish schedule, indicative cost estimate and phased build plan.
+
+**UK only, metric only.** Regulations follow the nation recorded in the brief (England, Wales, Scotland or Northern Ireland). Costs are in GBP with VAT.
 
 > **Design guidance, not professional sign-off.** Outputs help you brief and challenge professionals. Anything involving structure, gas, electrics, drainage, hazardous materials, fire safety or permits must be checked by a qualified person. Every deliverable lists these under *Requires qualified professional*.
 
@@ -25,7 +27,7 @@ flowchart LR
 - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
 - **Projects** live in `projects/<name>/`. Real client inputs are git-ignored.
 
-See [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
+See [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans, [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
 
 ## Quick start
 
@@ -33,8 +35,10 @@ Requires [Claude Code](https://claude.com/claude-code), Python 3.12+ and [uv](ht
 
 ```bash
 uv sync
-uv run reno new my-house              # scaffold projects/my-house/
-# drop plans into projects/my-house/inputs/plans/ and photos into inputs/photos/
+uv run reno new my-house              # scaffold projects/my-house/ (git-ignored)
+# plans (jpg/png/gif/svg) → inputs/plans/   photos → inputs/photos/
+# descriptions (txt/md/docx) → inputs/notes/   requested changes → inputs/changes/
+uv run reno inputs projects/my-house  # classify inputs, convert docx/svg/heic
 claude                                # then: "Use the project-manager agent to start projects/my-house"
 ```
 
@@ -43,6 +47,7 @@ claude                                # then: "Use the project-manager agent to 
 | Command | Purpose |
 |---|---|
 | `reno new <name> [--dry-run]` | Scaffold a project workspace (idempotent, never overwrites) |
+| `reno inputs <project>` | Classify inputs into `inputs/manifest.yaml`; DOCX→MD, SVG→PNG, HEIC→JPEG |
 | `reno validate <project> [--option N]` | Validate `plan.yaml` (schema + reference checks) |
 | `reno areas <project>` | Room areas, perimeters and total floor area |
 | `reno render <project>` | Render the plan to SVG for checking against the source |
@@ -59,6 +64,12 @@ uv run reno areas projects/example
 uv run reno render projects/example
 uv run reno model projects/example --format all
 ```
+
+## Roadmap
+
+- **Phase 1** (`establish-renovation-agent-team`): core team, CLI, 2D/3D models, input ingestion.
+- **Phase 2** (`add-first-fix-trade-agents`): electrician, plumber and gas-engineer agents for first-fix services planning, a services model and a clash register.
+- Spikes: Blender renders, Sweet Home 3D, DXF/IFC export, floor-plan recognition, photo restyling ([docs/spikes.md](docs/spikes.md)).
 
 ## Development
 

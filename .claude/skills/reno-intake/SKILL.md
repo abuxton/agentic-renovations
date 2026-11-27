@@ -1,0 +1,43 @@
+---
+name: reno-intake
+description: Start a UK renovation project. Scaffold the workspace, classify floor plans, photos, notes and change requests, confirm markup legends, complete the brief and open the change-request register. Use when a user brings a floor plan and photos, or says "start a renovation project".
+---
+
+# Renovation intake
+
+Owner: **project-manager**. Output: `brief.md`, `inputs/manifest.yaml`, `inputs/photos/index.yaml`, `changes.md`, `status.yaml` (intake → done).
+
+## 1. Workspace and inputs
+1. `uv run reno new <kebab-name>` (idempotent). Real projects are git-ignored; say so.
+2. Ask the user to put files in:
+   - `inputs/plans/`: floor plans (JPG, PNG, GIF, SVG). One image may show several floors. Marked-up copies should have `markup` or `annotated` in the name.
+   - `inputs/photos/`: room photos (JPG, PNG, GIF, HEIC).
+   - `inputs/notes/`: descriptions of the house (TXT, MD, DOCX).
+   - `inputs/changes/`: requested changes (TXT, MD, DOCX).
+3. `uv run reno inputs projects/<name>`. Read the warnings, fix roles in `inputs/manifest.yaml` with the user, re-run. For unsupported files, pass on the conversion hint (PDF → the `document-conversion` skill).
+4. Read every input: images directly, DOCX/SVG through `inputs/derived/`.
+
+## 2. Marked-up plans → legend
+For each `plan-markup` file, compare it with the clean plan if there is one and list every mark:
+
+| Mark | Where (room/wall, compass or plan side) | Proposed meaning |
+|---|---|---|
+| purple line | along the rear of sun room to shower room | new external wall line (extension)? |
+
+Confirm meanings with `AskUserQuestion`. Write the legend into `changes.md` and set `legend:` in the manifest. **Never interpret an unconfirmed mark.**
+
+## 3. Change-request register
+Record each request, from documents and confirmed marks, as `CR-nnn` in `changes.md`: source, the client's words, affected rooms/walls, owner, flags (structural / building control / planning / party wall / Gas Safe / electrical certification), status `proposed`.
+
+## 4. Brief
+Fill `brief.md`. Use the `to-questionnaire` skill if many answers are missing, and `grilling` to stress-test goals against budget. Required before intake is done:
+- UK nation and local authority (decides building control and planning regime)
+- rooms in scope, goals ranked, must-keeps
+- budget in £ incl. VAT, contingency (default 15%), timeline, live-in during works?
+- tenure and constraints: listed, conservation area, Article 4, leasehold consent, covenants
+
+## 5. Photo index
+Map each photo to a room id and viewpoint in `inputs/photos/index.yaml`. Room ids are provisional until digitisation; reconcile afterwards.
+
+## Done when
+Brief has no blanks in required fields, every input has a role, every markup has a confirmed legend, CRs are recorded, and `status.yaml` shows intake `done`, digitise and survey `todo`.

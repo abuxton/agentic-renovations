@@ -1,0 +1,28 @@
+# ILLUSTRATIVE SAMPLE ONLY: placeholder rates to exercise the pipeline, NOT market data.
+# Replace with a card built from real local quotes before relying on any estimate.
+# Labour + materials unless noted, GBP excluding VAT.
+name: uk-sample-2026
+region: UK (generic, illustrative)
+date: 2026-01
+currency: GBP
+vat_rate: 0.20
+rates:
+  strip_out_room_m2:            {low: 15,   expected: 25,   high: 40,   unit: m2}
+  remove_nonstructural_wall_m:  {low: 120,  expected: 180,  high: 260,  unit: m}
+  structural_opening_steel_m:   {low: 900,  expected: 1400, high: 2200, unit: m, note: "excludes engineer fees"}
+  plaster_skim_m2:              {low: 14,   expected: 20,   high: 28,   unit: m2}
+  plasterboard_and_skim_m2:     {low: 28,   expected: 38,   high: 50,   unit: m2}
+  floor_engineered_wood_m2:     {low: 55,   expected: 85,   high: 130,  unit: m2}
+  floor_tile_m2:                {low: 60,   expected: 90,   high: 140,  unit: m2}
+  wall_tile_m2:                 {low: 65,   expected: 95,   high: 150,  unit: m2}
+  decorate_room_m2_floor:       {low: 18,   expected: 28,   high: 40,   unit: m2, note: "walls+ceiling, per m2 of floor"}
+  kitchen_supply_fit_lm:        {low: 900,  expected: 1600, high: 3000, unit: lm, note: "per linear metre of run"}
+  bathroom_full_refit:          {low: 6000, expected: 9500, high: 16000, unit: each}
+  rewire_room:                  {low: 600,  expected: 900,  high: 1400, unit: each, note: "provisional until Phase 2 electrician"}
+  radiator_new:                 {low: 350,  expected: 550,  high: 900,  unit: each}
+  skip_8yd:                     {low: 280,  expected: 350,  high: 450,  unit: each}
+fees:
+  structural_engineer:          {low: 600,  expected: 900,  high: 1500}
+  building_control:             {low: 500,  expected: 900,  high: 1500}
+  party_wall_surveyor_per_neighbour: {low: 900, expected: 1200, high: 1800}
+  asbestos_rd_survey:           {low: 300,  expected: 450,  high: 700}
