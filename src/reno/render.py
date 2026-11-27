@@ -44,6 +44,7 @@ def render_svg(plan: dict) -> str:
         body.append(
             f'<text x="{MARGIN}" y="{y_cursor + 18}" class="title">{escape(level["name"])}</text>'
         )
+        labels: list[str] = []
         for room in level["rooms"]:
             pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in map(tx, room["polygon"]))
             fill = ROOM_FILL.get(room["type"], "#f7f7f7")
@@ -53,9 +54,14 @@ def render_svg(plan: dict) -> str:
             cy = sum(p[1] for p in room["polygon"]) / len(room["polygon"])
             lx, ly = tx([cx, cy])
             area = polygon_area(room["polygon"])
-            body.append(
-                f'<text x="{lx:.1f}" y="{ly:.1f}" class="room">{escape(room["name"])}</text>'
-                f'<text x="{lx:.1f}" y="{ly + 14:.1f}" class="area">{area:.1f} {unit}</text>'
+            # Shrink labels to fit narrow rooms (approx. 0.6 em per character).
+            width_px = (max(p[0] for p in room["polygon"]) - min(p[0] for p in room["polygon"])) * k
+            size = max(6.0, min(12.0, (width_px - 6) / (0.6 * max(len(room["name"]), 1))))
+            labels.append(
+                f'<text x="{lx:.1f}" y="{ly:.1f}" class="room" font-size="{size:.1f}">'
+                f'{escape(room["name"])}</text>'
+                f'<text x="{lx:.1f}" y="{ly + size + 2:.1f}" class="area" '
+                f'font-size="{min(10.0, size):.1f}">{area:.1f} {unit}</text>'
             )
 
         walls = {w["id"]: w for w in level.get("walls", [])}
@@ -84,6 +90,7 @@ def render_svg(plan: dict) -> str:
                 f'stroke="{OPENING_COLOUR[op["kind"]]}" stroke-width="3">'
                 f'<title>{escape(op["id"])} ({op["kind"]}, {op["width"]})</title></line>'
             )
+        body.extend(labels)  # labels last so neighbouring rooms, walls and openings never cover them
 
         width = max(width, (x1 - x0) * k + 2 * MARGIN)
         y_cursor += TITLE_H + (y1 - y0) * k + LEVEL_GAP
@@ -99,7 +106,7 @@ def render_svg(plan: dict) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height + 10:.0f}" '
         f'viewBox="0 0 {width:.0f} {height + 10:.0f}" font-family="system-ui, sans-serif">'
-        "<style>.title{font-size:16px;font-weight:600}.room{font-size:12px;text-anchor:middle}"
-        ".area{font-size:10px;fill:#555;text-anchor:middle}.legend{font-size:10px;fill:#555}</style>"
+        "<style>.title{font-size:16px;font-weight:600}.room{text-anchor:middle}"
+        ".area{fill:#555;text-anchor:middle}.legend{font-size:10px;fill:#555}</style>"
         f'<rect width="100%" height="100%" fill="#fff"/>{"".join(body)}{legend}</svg>\n'
     )
