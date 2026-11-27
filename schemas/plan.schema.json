@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/abuxton/agentic-renovations/schemas/plan.schema.json",
+  "title": "Renovation floor plan",
+  "description": "Machine-readable floor plan shared by all agents. Coordinates are in plan units, origin top-left, x to the right, y downwards.",
+  "type": "object",
+  "required": [
+    "version",
+    "units",
+    "scale",
+    "levels"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "room": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "polygon"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "living",
+            "dining",
+            "kitchen",
+            "bedroom",
+            "bathroom",
+            "wc",
+            "utility",
+            "hall",
+            "landing",
+            "stairs",
+            "study",
+            "storage",
+            "garage",
+            "conservatory",
+            "other"
+          ]
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/point"
+          },
+          "minItems": 3
+        },
+        "ceiling_height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "estimated": {
+          "type": "boolean",
+          "default": false
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "wall": {
+      "type": "object",
+      "required": [
+        "id",
+        "start",
+        "end",
+        "thickness",
+        "type",
+        "load_bearing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "start": {
+          "$ref": "#/definitions/point"
+        },
+        "end": {
+          "$ref": "#/definitions/point"
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "type": {
+          "enum": [
+            "external",
+            "internal",
+            "party"
+          ]
+        },
+        "load_bearing": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "opening": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "wall",
+        "offset",
+        "width"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "kind": {
+          "enum": [
+            "door",
+            "window",
+            "opening"
+          ]
+        },
+        "wall": {
+          "$ref": "#/definitions/id"
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Distance from wall start to the near edge of the opening"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sill": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "rooms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/room"
+          }
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/wall"
+          },
+          "default": []
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/opening"
+          },
+          "default": []
+        },
+        "elevation": {
+          "type": "number",
+          "description": "Finished floor level of this level above ground-floor level, in plan units. Defaults to 3 m per level index for 3D export."
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "units": {
+      "enum": [
+        "m",
+        "mm"
+      ]
+    },
+    "scale": {
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "printed-dimension",
+            "scale-bar",
+            "user-measurement",
+            "estimated"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "description": "Which dimension calibrated the scale, e.g. 'kitchen width 3.40 m printed on plan'"
+        }
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/level"
+      },
+      "minItems": 1
+    }
+  }
+}

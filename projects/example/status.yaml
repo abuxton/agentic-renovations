@@ -1,0 +1,11 @@
+project: example
+state: survey
+stages:
+  - { id: intake,        owner: project-manager,       status: done, outputs: [brief.md, inputs/photos/index.yaml] }
+  - { id: digitise,      owner: architect,             status: done, outputs: [plan.yaml, plan.svg], note: "utility depth estimated" }
+  - { id: survey,        owner: renovation-specialist, status: todo, outputs: [survey/summary.md] }
+  - { id: space-plan,    owner: architect,             status: todo, outputs: [design/layouts.md] }
+  - { id: concept,       owner: interior-designer,     status: todo, outputs: [design/concept.md, design/schedule.yaml] }
+  - { id: estimate,      owner: renovation-specialist, status: todo, outputs: [estimate/estimate.md, estimate/estimate.yaml] }
+  - { id: phasing,       owner: renovation-specialist, status: todo, outputs: [estimate/phasing.md] }
+  - { id: package,       owner: project-manager,       status: todo, outputs: [package/README.md] }

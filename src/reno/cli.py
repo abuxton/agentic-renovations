@@ -1,0 +1,176 @@
+"""`reno` command-line interface."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from reno import plan as plan_mod
+from reno import workspace
+from reno.paths import PROJECTS_DIR
+from reno.model3d import build_mesh, to_gltf, to_isometric_svg, to_obj
+from reno.render import render_svg
+
+
+def log_info(msg: str) -> None:
+    print(f"ℹ {msg}")
+
+
+def log_success(msg: str) -> None:
+    print(f"✓ {msg}")
+
+
+def log_error(msg: str) -> None:
+    print(f"✗ {msg}", file=sys.stderr)
+
+
+def _plan_path(project: Path, option: str | None) -> Path:
+    return project / (f"design/plan-option-{option}.yaml" if option else "plan.yaml")
+
+
+def _load_valid(project: Path, option: str | None) -> dict | None:
+    path = _plan_path(project, option)
+    if not path.exists():
+        log_error(f"{path} not found")
+        return None
+    plan = plan_mod.load_plan(path)
+    errors = plan_mod.validate_plan(plan)
+    if errors:
+        log_error(f"{path} is invalid:")
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return None
+    return plan
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    if _load_valid(args.project, args.option) is None:
+        return 1
+    log_success(f"{_plan_path(args.project, args.option)} is valid")
+    return 0
+
+
+def cmd_areas(args: argparse.Namespace) -> int:
+    plan = _load_valid(args.project, args.option)
+    if plan is None:
+        return 1
+    unit = plan_mod.area_unit(plan["units"])
+    rows = plan_mod.room_metrics(plan)
+    print(f"{'level':<10} {'room':<22} {'area (' + unit + ')':>12} {'perimeter (' + plan['units'] + ')':>16}")
+    for r in rows:
+        print(f"{r.level:<10} {r.name:<22} {r.area:>12.2f} {r.perimeter:>16.2f}")
+    print(f"{'':<10} {'TOTAL':<22} {sum(r.area for r in rows):>12.2f}")
+    return 0
+
+
+def cmd_render(args: argparse.Namespace) -> int:
+    plan = _load_valid(args.project, args.option)
+    if plan is None:
+        return 1
+    out = args.out or _plan_path(args.project, args.option).with_suffix(".svg")
+    if args.dry_run:
+        log_info(f"[DRY-RUN] Would write {out}")
+        return 0
+    out.write_text(render_svg(plan))
+    log_success(f"wrote {out}")
+    return 0
+
+
+def cmd_model(args: argparse.Namespace) -> int:
+    plan = _load_valid(args.project, args.option)
+    if plan is None:
+        return 1
+    stem = args.out or _plan_path(args.project, args.option).with_suffix("")
+    outputs = [stem.with_suffix(".gltf")] if args.format in ("gltf", "all") else []
+    if args.format in ("obj", "all"):
+        outputs += [stem.with_suffix(".obj"), stem.with_suffix(".mtl")]
+    preview = stem.with_name(stem.name + "-3d.svg")
+    if args.preview:
+        outputs.append(preview)
+    if args.dry_run:
+        for out in outputs:
+            log_info(f"[DRY-RUN] Would write {out}")
+        return 0
+    mesh = build_mesh(plan)
+    if args.format in ("gltf", "all"):
+        stem.with_suffix(".gltf").write_text(to_gltf(mesh))
+    if args.format in ("obj", "all"):
+        obj, mtl = to_obj(mesh, stem.with_suffix(".mtl").name)
+        stem.with_suffix(".obj").write_text(obj)
+        stem.with_suffix(".mtl").write_text(mtl)
+    if args.preview:
+        preview.write_text(to_isometric_svg(build_mesh(plan, cutaway=1.2)))
+    for out in outputs:
+        log_success(f"wrote {out}")
+    return 0
+
+
+def cmd_new(args: argparse.Namespace) -> int:
+    try:
+        created = workspace.scaffold(args.name, args.projects_dir, dry_run=args.dry_run)
+    except ValueError as exc:
+        log_error(str(exc))
+        return 2
+    prefix = "[DRY-RUN] Would create" if args.dry_run else "created"
+    for path in created:
+        log_info(f"{prefix} {path}")
+    if not created:
+        log_info(f"{args.projects_dir / args.name} already complete; nothing to do")
+    else:
+        log_success(f"project '{args.name}' ready at {args.projects_dir / args.name}")
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    status = workspace.load_status(args.project)
+    print(f"Project: {status.get('project')}  —  {status.get('state', 'unknown')}")
+    for stage in status.get("stages", []):
+        mark = {"done": "[x]", "in-progress": "[-]", "blocked": "[!]"}.get(stage["status"], "[ ]")
+        note = f"  ({stage['note']})" if stage.get("note") else ""
+        print(f"  {mark} {stage['id']:<16} {stage['owner']:<22} {stage['status']}{note}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="reno", description="Renovation project tooling")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    def project_cmd(name: str, help_: str, fn) -> argparse.ArgumentParser:
+        sp = sub.add_parser(name, help=help_)
+        sp.add_argument("project", type=Path, help="project directory, e.g. projects/example")
+        sp.add_argument("--option", help="use design/plan-option-<N>.yaml instead of plan.yaml")
+        sp.set_defaults(func=fn)
+        return sp
+
+    project_cmd("validate", "validate plan.yaml against the schema", cmd_validate)
+    project_cmd("areas", "print room areas and perimeters", cmd_areas)
+    r = project_cmd("render", "render plan.yaml to SVG", cmd_render)
+    r.add_argument("--out", type=Path)
+    r.add_argument("--dry-run", action="store_true")
+
+    m = project_cmd("model", "extrude plan.yaml into a 3D model (glTF / OBJ)", cmd_model)
+    m.add_argument("--format", choices=["gltf", "obj", "all"], default="gltf")
+    m.add_argument("--out", type=Path, help="output path stem (extension is added)")
+    m.add_argument("--preview", action="store_true", help="also write an isometric <stem>-3d.svg")
+    m.add_argument("--dry-run", action="store_true")
+
+    s = sub.add_parser("status", help="show pipeline stage status")
+    s.add_argument("project", type=Path)
+    s.set_defaults(func=cmd_status)
+
+    n = sub.add_parser("new", help="scaffold a project workspace (idempotent)")
+    n.add_argument("name")
+    n.add_argument("--projects-dir", type=Path, default=PROJECTS_DIR)
+    n.add_argument("--dry-run", action="store_true")
+    n.set_defaults(func=cmd_new)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

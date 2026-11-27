@@ -1,0 +1,7 @@
+# Synthetic descriptions stand in for photos in the example project.
+photos:
+  - { file: living-01.jpg,  room: living,  view: "from hall door towards bay window", description: "Original timber floorboards, painted fireplace with cast-iron insert, picture rail, single radiator under bay, two double sockets" }
+  - { file: kitchen-01.jpg, room: kitchen, view: "from living door towards patio doors", description: "1990s oak-effect units, laminate worktop, vinyl floor lifting at the patio threshold, dark — only light from patio doors" }
+  - { file: kitchen-02.jpg, room: kitchen, view: "ceiling", description: "Textured (artex-style) ceiling coating, hairline crack along spine wall" }
+  - { file: hall-01.jpg,    room: hall,    view: "from front door", description: "Encaustic-style tiled floor, some cracked tiles near door, narrow and dark" }
+  - { file: wc-01.jpg,      room: wc,      view: "from hall", description: "Close-coupled WC, small basin, no window, extractor not visible" }

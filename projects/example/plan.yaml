@@ -1,0 +1,34 @@
+# Synthetic example: ground floor of a 1900s mid-terrace house.
+version: 1
+units: m
+scale:
+  source: printed-dimension
+  reference: "living room width 3.80 m printed on the agent's plan"
+source_files: [inputs/plans/ground-floor.md]
+levels:
+  - id: ground
+    name: Ground floor
+    rooms:
+      - { id: hall,    name: Hall,    type: hall,     polygon: [[0, 0], [1.2, 0], [1.2, 4.5], [0, 4.5]], ceiling_height: 2.7 }
+      - { id: living,  name: Living,  type: living,   polygon: [[1.2, 0], [5, 0], [5, 4.5], [1.2, 4.5]], ceiling_height: 2.7 }
+      - { id: wc,      name: WC,      type: wc,       polygon: [[0, 4.5], [1.5, 4.5], [1.5, 6], [0, 6]], ceiling_height: 2.4 }
+      - { id: utility, name: Utility, type: utility,  polygon: [[0, 6], [1.5, 6], [1.5, 9], [0, 9]], ceiling_height: 2.4, estimated: true, notes: "Depth not printed; scaled from plan" }
+      - { id: kitchen, name: Kitchen, type: kitchen,  polygon: [[1.5, 4.5], [5, 4.5], [5, 9], [1.5, 9]], ceiling_height: 2.7 }
+    walls:
+      - { id: ext-front,    start: [0, 0],   end: [5, 0],   thickness: 0.3,  type: external, load_bearing: "yes" }
+      - { id: party-left,   start: [0, 0],   end: [0, 9],   thickness: 0.23, type: party,    load_bearing: "yes" }
+      - { id: party-right,  start: [5, 0],   end: [5, 9],   thickness: 0.23, type: party,    load_bearing: "yes" }
+      - { id: ext-rear,     start: [0, 9],   end: [5, 9],   thickness: 0.3,  type: external, load_bearing: "yes" }
+      - { id: spine,        start: [0, 4.5], end: [5, 4.5], thickness: 0.23, type: internal, load_bearing: "yes", notes: "Carries first-floor joists (assumed — confirm)" }
+      - { id: hall-living,  start: [1.2, 0], end: [1.2, 4.5], thickness: 0.1, type: internal, load_bearing: unknown, notes: "Candidate for opening up" }
+      - { id: kitchen-side, start: [1.5, 4.5], end: [1.5, 9], thickness: 0.1, type: internal, load_bearing: "no" }
+      - { id: wc-utility,   start: [0, 6],   end: [1.5, 6], thickness: 0.1,  type: internal, load_bearing: "no" }
+    openings:
+      - { id: front-door,     kind: door,   wall: ext-front,    offset: 0.15, width: 0.9, height: 2.0 }
+      - { id: living-bay,     kind: window, wall: ext-front,    offset: 2.0,  width: 2.0, height: 1.6, sill: 0.6 }
+      - { id: hall-living-dr, kind: door,   wall: hall-living,  offset: 3.3,  width: 0.8, height: 2.0 }
+      - { id: hall-wc-dr,     kind: door,   wall: spine,        offset: 0.2,  width: 0.7, height: 2.0 }
+      - { id: living-kitchen, kind: door,   wall: spine,        offset: 3.0,  width: 0.9, height: 2.0 }
+      - { id: utility-dr,     kind: door,   wall: kitchen-side, offset: 2.5,  width: 0.8, height: 2.0 }
+      - { id: patio-doors,    kind: door,   wall: ext-rear,     offset: 2.2,  width: 1.8, height: 2.1 }
+      - { id: utility-window, kind: window, wall: ext-rear,     offset: 0.3,  width: 0.8, height: 1.0, sill: 1.0 }

@@ -1,0 +1,6 @@
+# Map each photo to a room id from plan.yaml and describe the viewpoint.
+# - file: IMG_0001.jpg
+#   room: kitchen
+#   view: from doorway looking towards rear window
+#   taken: 2026-01-01
+photos: []
