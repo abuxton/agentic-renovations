@@ -83,3 +83,10 @@ openspec list
 ## License
 
 MIT
+
+## Using it in a claude.ai Project
+
+Claude Projects can't run the `reno` CLI, but they can work through the same team and procedures in chat.
+
+- **Preferred:** once this repo is on GitHub, add it to the Project with **+ Add content → GitHub**.
+- **Until then:** run `scripts/export-claude-project.sh`. Upload the files in `tmp/claude-project/` as Project knowledge, and paste `_PROJECT_INSTRUCTIONS.txt` (from [docs/claude-project/instructions.md](docs/claude-project/instructions.md)) into the Project's custom instructions. Re-run the script and re-upload after changes.
