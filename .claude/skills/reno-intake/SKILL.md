@@ -26,7 +26,7 @@ For each `plan-markup` file, compare it with the clean plan if there is one and 
 |---|---|---|
 | purple line | along the rear of sun room to shower room | new external wall line (extension)? |
 
-Confirm meanings with `AskUserQuestion`. Write the legend into `changes.md` and set `legend:` in the manifest (a colour → meaning mapping plus `confirmed_by_user: <date>`). Ask follow-up questions for marks the user did not explain. **Never interpret an unconfirmed mark.** If the marked-up sheet is the only full plan, digitise geometry from it and check details under the marks against any clean copy.
+For each line, trace its full length and list **every** room or space it crosses or bounds (a wall line through a garage may also cross a corridor). State the resulting room extents ("utility = A + B + C") back to the user, not just the mark's meaning. Confirm meanings and extents with `AskUserQuestion`. Write the legend into `changes.md` and set `legend:` in the manifest (a colour → meaning mapping plus `confirmed_by_user: <date>`). Ask follow-up questions for marks the user did not explain. **Never interpret an unconfirmed mark.** If the marked-up sheet is the only full plan, digitise geometry from it and check details under the marks against any clean copy.
 
 ## 3. Change-request register
 Record each request, from documents and confirmed marks, as `CR-nnn` in `changes.md`: source, the client's words, affected rooms/walls, owner, flags (structural / building control / planning / party wall / Gas Safe / electrical certification), status `proposed`.
