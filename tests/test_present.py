@@ -58,3 +58,26 @@ def test_build_presentation_pages(example_plan, tmp_path):
     assert set(pages) == {"index.html", "option-1.html", "phase-A.html"}
     assert "phase-A.html" in pages["index.html"] and "Selected" in pages["index.html"]
     assert "Changes made in this phase" in pages["phase-A.html"]
+
+
+def test_costed_options_compare_and_running_total(example_plan, tmp_path):
+    (tmp_path / "plan.yaml").write_text(yaml.safe_dump(example_plan))
+    (tmp_path / "opt.yaml").write_text(yaml.safe_dump(_option(example_plan)))
+    cost = {"low": 90, "expected": 150, "high": 300}
+    data = {
+        "title": "Test", "budget": {"low": 100, "high": 200}, "options_heading": "Rear room",
+        "options": [{"id": "7a", "title": "Glass", "plan": "opt.yaml", "cost": cost,
+                     "facts": [{"label": "Weeks on site", "value": "1-2"}]},
+                    {"id": "7b", "title": "Orangery", "plan": "opt.yaml", "cost": {**cost, "expected": 200},
+                     "facts": [{"label": "Approvals", "value": "Building regs"}]}],
+        "phases": [{"id": "7", "name": "Rear room", "plan": "opt.yaml", "variants": ["7a", "7b"], "cost": cost}],
+        "running_total": [{"label": "After 0", "cost": cost}],
+        "savings": {"intro": "Ways to save", "items": [{"option": "Smaller drive", "saving": 7300, "cost_to_brief": "Narrower"}]},
+    }
+    pages = build_presentation(tmp_path, data)
+    idx = pages["index.html"]
+    assert "Rear room" in idx and "Running total against budget" in idx and "Smaller drive" in idx
+    assert "Weeks on site" in idx and "Approvals" in idx and "option-7b.html" in idx
+    assert "Ways to build it" in pages["phase-7.html"] and "Weeks on site" in pages["option-7a.html"]
+    for page in pages.values():
+        assert page.count("<table>") == page.count("</table>")

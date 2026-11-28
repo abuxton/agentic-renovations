@@ -53,3 +53,35 @@ phases:                         # in delivery order
     breakdown: [{label: kitchen, amount: 13500}]              # ex VAT by trade
     breakdown_note: Ex VAT, before markups.
 ```
+
+### Costed alternatives, running total and savings
+
+Options can carry their own cost so alternatives for one phase (for example three ways to build a rear room) are compared side by side:
+
+```yaml
+options_heading: "Rear room: three ways to build it"   # default "Layout options"
+options_intro: Same footprint; walls, roof, heating and approvals differ.
+options:
+  - id: 7b
+    title: Orangery
+    plan: design/plan-option-r3-7b-orangery.yaml
+    status: recommended
+    funded: false                     # hollow dot in the comparison chart
+    cost: {low: 50624, expected: 81988, high: 126741}
+    facts:                            # rows of the comparison table, in order
+      - {label: Weeks on site, value: "4-6"}
+      - {label: Approvals, value: Building regulations}
+    buildup: [...]                    # optional, as for phases
+    breakdown: [...]
+phases:
+  - id: "7"
+    name: Rear room
+    variants: ["7a", "7b", "7c"]      # phase page shows the comparison and each variant's plan
+running_total:                        # cumulative cost after each phase, drawn against the budget band
+  - {label: "0 Preparation", cost: {low: 5124, expected: 8907, high: 15132}}
+savings:
+  intro: Ways to close the gap
+  items: [{option: Smaller drive, saving: 7300, cost_to_brief: Loses the wider frontage}]
+```
+
+The overview shows the comparison (cost-range chart and facts table) above the option cards; each costed option page shows its cost KPIs, build-up and facts.

@@ -117,7 +117,7 @@ def timeline_svg(phases: list[dict], highlight: str | None = None, width: int = 
         weight = "700" if highlight == p["id"] else "500"
         parts.append(
             f"<text x='{label_w - 8}' y='{y + 15}' font-size='13' text-anchor='end' font-weight='{weight}'>"
-            f"{escape(p['name'])}</text>"
+            f"{escape(p['id'])} {escape(p['name'])}</text>"
             f"<rect x='{x(a):.1f}' y='{y}' width='{max(x(b) - x(a), 4):.1f}' height='{row_h - 10}' rx='4' "
             f"fill='{fill}' stroke='{stroke}' stroke-width='{sw}'>"
             f"<title>{escape(p['name'])}: {a:%d %b %Y} – {b:%d %b %Y}"
@@ -150,6 +150,7 @@ def range_svg(rows: list[dict], budget: dict | None = None, width: int = 1100) -
                      f"<text class='muted' x='{x(v):.1f}' y='{top - 10}' font-size='11' text-anchor='middle'>"
                      f"{_money(v)}</text>")
         v += step
+    labelled = False
     for i, r in enumerate(rows):
         y = top + i * row_h + row_h / 2
         c = r["cost"]
@@ -158,9 +159,11 @@ def range_svg(rows: list[dict], budget: dict | None = None, width: int = 1100) -
                 f"<rect x='{x(budget['low']):.1f}' y='{y - row_h / 2 + 3:.1f}' "
                 f"width='{x(budget['high']) - x(budget['low']):.1f}' height='{row_h - 6}' fill='var(--band)'>"
                 f"<title>Budget {_money(budget['low'])}–{_money(budget['high'])}</title></rect>"
-                f"<text class='muted' x='{x(budget['low']) + 3:.1f}' y='{y + row_h / 2 - 1:.1f}' font-size='10'>"
-                f"budget {_money(budget['low'])}–{_money(budget['high'])}</text>"
+                + ("" if labelled else
+                   f"<text class='muted' x='{x(budget['low']) + 3:.1f}' y='{y + row_h / 2 - 1:.1f}' font-size='10'>"
+                   f"budget {_money(budget['low'])}–{_money(budget['high'])}</text>")
             )
+            labelled = True
         solid = r.get("funded", True)
         parts.append(
             f"<text x='{label_w - 8}' y='{y + 4:.1f}' font-size='13' text-anchor='end'"
@@ -285,6 +288,72 @@ def _area_table(plan: dict, base: dict, levels: list[str]) -> str:
     return _table(["Room", "Existing m²", "This plan m²", "Change m²", ""], rows, {1, 2, 3})
 
 
+# ---------------------------------------------------------------- shared blocks
+
+def _cost_block(item: dict) -> str:
+    """Cost KPIs, build-up waterfall and trade bars for a phase or a costed option."""
+    if not item.get("cost"):
+        return ""
+    c = item["cost"]
+    out = (
+        f"<h2>Cost</h2><div class='kpis'>"
+        f"<div class='kpi'><div class='v'>{_money(c['expected'])}</div><div class='l'>expected, incl. contingency + VAT</div></div>"
+        f"<div class='kpi'><div class='v'>{_money(c['low'])} – {_money(c['high'])}</div><div class='l'>low – high</div></div></div>"
+    )
+    charts = ""
+    if item.get("buildup"):
+        charts += (f"<div class='figure'><h3>How the total builds up (expected)</h3>{waterfall_svg(item['buildup'])}"
+                   f"<div class='caption'>From the cost of the works to the all-in total.</div></div>")
+    if item.get("breakdown"):
+        charts += (f"<div class='figure'><h3>Cost by trade (expected, ex VAT, before markups)</h3>"
+                   f"{bars_svg(item['breakdown'])}<div class='caption'>{escape(item.get('breakdown_note', ''))}</div></div>")
+    if charts:
+        out += f"<div class='grid2'>{charts}</div>"
+    if item.get("breakdown"):
+        out += "<details><summary>Table view</summary>" + _table(
+            ["Trade", "Expected ex VAT"],
+            [[r["label"], _money(r["amount"])] for r in sorted(item["breakdown"], key=lambda r: -r["amount"])],
+            {1}) + "</details>"
+    return out
+
+
+def _comparison(options: list[dict]) -> str:
+    """Side-by-side comparison of costed options: a cost-range chart plus a facts table (one column per option)."""
+    costed = [o for o in options if o.get("cost")]
+    if not costed:
+        return ""
+    chart = range_svg([{"label": f"{o['id']} {o['title']}", "cost": o["cost"],
+                        "funded": o.get("funded", True)} for o in costed])
+    labels: list[str] = []
+    for o in costed:
+        labels += [f["label"] for f in o.get("facts", []) if f["label"] not in labels]
+    head = ["", *[f"<a href='option-{escape(o['id'])}.html'>{escape(o['id'])} {escape(o['title'])}</a>" for o in costed]]
+    rows = [["Expected cost (low – high)", *[f"{_money(o['cost']['expected'])} ({_money(o['cost']['low'])} – "
+                                             f"{_money(o['cost']['high'])})" for o in costed]]]
+    for lab in labels:
+        rows.append([lab, *[next((str(f["value"]) for f in o.get("facts", []) if f["label"] == lab), "–") for o in costed]])
+    table = ("<table><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr>"
+             + "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
+    return (f"<div class='figure'>{chart}<div class='caption'>Dot = expected, whisker = low–high, incl. contingency "
+            f"and VAT. Hollow dot = not yet funded.</div></div>{table}")
+
+
+def _running_total(data: dict, budget: dict | None) -> str:
+    """Cumulative cost after each phase against the budget band, plus any savings options."""
+    rt = data.get("running_total")
+    if not rt:
+        return ""
+    rows = [{"label": r["label"], "cost": r["cost"], "budget": True} for r in rt]
+    out = (f"<h2>Running total against budget</h2><div class='figure'>{range_svg(rows, budget)}<div class='caption'>"
+           f"Cumulative cost after each phase. Shaded band = budget.</div></div>")
+    sv = data.get("savings")
+    if sv:
+        out += (f"<p>{escape(sv.get('intro', ''))}</p>"
+                + _table(["Option", "Saving (expected, all-in)", "What it costs the brief"],
+                         [[s["option"], _money(s["saving"]), s.get("cost_to_brief", "")] for s in sv["items"]], {1}))
+    return out
+
+
 # ---------------------------------------------------------------- pages
 
 def build_presentation(project: Path, data: dict) -> dict[str, str]:
@@ -323,10 +392,12 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
         svg = render_svg(plan, base, levels=changed_levels(plan_changes(plan, base)) or None)
         badge = {"selected": "<span class='badge selected'>Selected</span>",
                  "recommended": "<span class='badge'>Recommended</span>"}.get(o.get("status"), "")
+        price = (f"Expected {_money(o['cost']['expected'])}" if o.get("cost")
+                 else f"Relative cost {escape(o.get('relative_cost', ''))}")
         option_cards.append(
             f"<div class='card'><h3><a href='option-{o['id']}.html'>Option {escape(o['id'])}: {escape(o['title'])}</a>"
             f"{badge}</h3>{svg.replace('<svg ', '<svg class=\"plan\" ', 1)}"
-            f"<p>{escape(o.get('summary', ''))}</p><p class='caption'>Relative cost {escape(o.get('relative_cost', ''))}"
+            f"<p>{escape(o.get('summary', ''))}</p><p class='caption'>{price}"
             f" · changes highlighted against the existing plan</p></div>"
         )
     phase_rows = [[p["id"], p["name"], f"{_date(p['start']):%d %b %Y} – {_date(p['end']):%d %b %Y}" if p.get("start") else "",
@@ -350,7 +421,11 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
         f"Dot = expected, whisker = low–high, all incl. contingency and VAT. Shaded band = budget. "
         f"Hollow dot = not yet funded.</div></div>"
         f"<details><summary>Table view</summary>{_table(['Item', 'Low', 'Expected', 'High'], [[r['label'], _money(r['cost']['low']), _money(r['cost']['expected']), _money(r['cost']['high'])] for r in cost_rows], {1, 2, 3})}</details>"
-        f"<h2>Layout options</h2><div class='cards'>{''.join(option_cards)}</div>"
+        + _running_total(data, budget)
+        + f"<h2>{escape(data.get('options_heading', 'Layout options'))}</h2>"
+        + (f"<p class='lead'>{escape(data['options_intro'])}</p>" if data.get("options_intro") else "")
+        + _comparison(options)
+        + f"<div class='cards'>{''.join(option_cards)}</div>"
         + (f"<h2>Key risks</h2>{_list(data.get('risks', []))}" if data.get("risks") else "")
         + (f"<h2>Documents</h2><ul class='tight'>{links}</ul>" if links else "")
     )
@@ -370,9 +445,12 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
             f"<div class='grid2'><div><h2>Pros</h2>{_list(o.get('pros', []))}</div>"
             f"<div><h2>Cons</h2>{_list(o.get('cons', []))}</div></div>"
             f"<h2>Change requests implemented</h2>{_list(o.get('crs', []))}"
-            f"<p>Relative cost: <strong>{escape(o.get('relative_cost', ''))}</strong>"
-            + (f" · detailed cost: see the phase pages" if related else "") + "</p>"
-            f"<h2>Room areas</h2>{_area_table(plan, base, lv)}"
+            + (_cost_block(o) if o.get("cost") else
+               f"<p>Relative cost: <strong>{escape(o.get('relative_cost', ''))}</strong>"
+               + (" · detailed cost: see the phase pages" if related else "") + "</p>")
+            + (f"<h2>At a glance</h2>{_table(['', ''], [[f['label'], f['value']] for f in o['facts']])}"
+               if o.get("facts") else "")
+            + f"<h2>Room areas</h2>{_area_table(plan, base, lv)}"
         )
         if related:
             body += f"<h2>Phases for this option</h2><div class='figure'>{timeline_svg(related)}</div>"
@@ -401,28 +479,14 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
                     f"{_plan_figure(plan, base, 'Cumulative changes vs the existing plan', lv)}</div>"
                 )
             prev_plan, prev_name = plan, f"plan after phase {p['id']}"
-        cost = ""
-        if p.get("cost"):
-            c = p["cost"]
-            cost = (
-                f"<h2>Cost</h2><div class='kpis'>"
-                f"<div class='kpi'><div class='v'>{_money(c['expected'])}</div><div class='l'>expected, incl. contingency + VAT</div></div>"
-                f"<div class='kpi'><div class='v'>{_money(c['low'])} – {_money(c['high'])}</div><div class='l'>low – high</div></div></div>"
-            )
-            charts = ""
-            if p.get("buildup"):
-                charts += (f"<div class='figure'><h3>How the total builds up (expected)</h3>{waterfall_svg(p['buildup'])}"
-                           f"<div class='caption'>From the cost of the works to the all-in total.</div></div>")
-            if p.get("breakdown"):
-                charts += (f"<div class='figure'><h3>Cost by trade (expected, ex VAT, before markups)</h3>"
-                           f"{bars_svg(p['breakdown'])}<div class='caption'>{escape(p.get('breakdown_note', ''))}</div></div>")
-            if charts:
-                cost += f"<div class='grid2'>{charts}</div>"
-            if p.get("breakdown"):
-                cost += "<details><summary>Table view</summary>" + _table(
-                    ["Trade", "Expected ex VAT"],
-                    [[r["label"], _money(r["amount"])] for r in sorted(p["breakdown"], key=lambda r: -r["amount"])],
-                    {1}) + "</details>"
+        cost = _cost_block(p)
+        if p.get("variants"):
+            chosen = [o for o in options if o["id"] in p["variants"]]
+            cost += (f"<h2>Ways to build it</h2>" + _comparison(chosen)
+                     + "<div class='cards'>" + "".join(
+                         f"<div class='card'><h3><a href='option-{escape(o['id'])}.html'>{escape(o['id'])}: "
+                         f"{escape(o['title'])}</a></h3>{_plan_figure(plans[o['plan']], base, 'Changes vs the existing plan')}"
+                         f"<p>{escape(o.get('summary', ''))}</p></div>" for o in chosen) + "</div>")
         dates = (f"{_date(p['start']):%d %b %Y} – {_date(p['end']):%d %b %Y}" if p.get("start") else "")
         body = (
             f"<h1>Phase {escape(p['id'])}: {escape(p['name'])}</h1>"
