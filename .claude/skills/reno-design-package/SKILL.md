@@ -13,6 +13,9 @@ Owner: **project-manager**. Output: `package/README.md` (optionally a PDF via pa
 3. **Requires qualified professional:** deduplicated list from all deliverables, each with why and when (before design freeze, before start, during works).
 4. **Disclaimer:** design guidance for briefing professionals in the UK. Not certified drawings, structural advice, a quote, or legal/regulatory advice.
 
+## Presentation pages
+Write `design/presentation.yaml` (format: `docs/presentation.md`). Generate its numbers from `estimate/estimate.yaml` with a script, and give each phase the plan that exists *after* it. If a phase changes the layout and has no plan yet (e.g. an interim after a split phase), ask the architect for one. Then run `uv run reno present projects/<p>`, screenshot the pages, check plans, timeline and charts, and link `presentation/index.html` from `package/README.md`.
+
 ## Quality gate (use `agentic-eval` style rubric, score 1–5, fix anything < 4)
 | Criterion | Check |
 |---|---|

@@ -53,6 +53,7 @@ claude                                # then: "Use the project-manager agent to 
 | `reno render <project>` | Render the plan to SVG for checking against the source |
 | `reno model <project> [--format gltf\|obj\|all] [--level ID] [--preview]` | Extrude the plan to a 3D model (one level with `--level`) |
 | `reno review <project> [--option N]` | HTML page to check the digitised plan against the source sheet, floor by floor |
+| `reno present <project>` | Presentation site: overview, option and phase pages with change-highlighted plans, timeline and costs ([docs](docs/presentation.md)) |
 | `reno status <project>` | Show pipeline stage status |
 
 The 3D model is built from `plan.yaml`: walls are extruded with door and window openings cut out, floors are shaded by room type, windows are glazed, and walls whose load-bearing status is **unknown** are shown in rust so they stand out. Open the `.gltf` in Blender, Sweet Home 3D (via OBJ), macOS Reality Converter, or any web glTF viewer.

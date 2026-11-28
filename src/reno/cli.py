@@ -13,6 +13,7 @@ from reno.paths import PROJECTS_DIR
 from reno.model3d import build_mesh, to_gltf, to_isometric_svg, to_obj
 from reno.render import render_svg
 from reno.review import build_review
+from reno.present import write_presentation
 
 
 def log_info(msg: str) -> None:
@@ -156,6 +157,21 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_present(args: argparse.Namespace) -> int:
+    data = args.project / "design" / "presentation.yaml"
+    if not data.exists():
+        log_error(f"{data} not found; see docs/presentation.md for its format")
+        return 1
+    out = args.project / "presentation"
+    if args.dry_run:
+        log_info(f"[DRY-RUN] Would write presentation pages to {out}/")
+        return 0
+    for path in write_presentation(args.project, data, out):
+        log_info(f"wrote {path}")
+    log_success(f"open {out / 'index.html'}")
+    return 0
+
+
 def cmd_new(args: argparse.Namespace) -> int:
     try:
         created = workspace.scaffold(args.name, args.projects_dir, dry_run=args.dry_run)
@@ -208,6 +224,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     rv = project_cmd("review", "write an HTML page to check the plan against its source", cmd_review)
     rv.add_argument("--dry-run", action="store_true")
+
+    pr = sub.add_parser("present", help="build presentation pages (overview, options, phases) from design/presentation.yaml")
+    pr.add_argument("project", type=Path)
+    pr.add_argument("--dry-run", action="store_true")
+    pr.set_defaults(func=cmd_present)
 
     i = sub.add_parser("inputs", help="classify inputs and build agent-readable derivatives")
     i.add_argument("project", type=Path)
