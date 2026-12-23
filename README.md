@@ -27,6 +27,8 @@ flowchart LR
 - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
 - **Projects** live in `projects/<name>/`. Real client projects are git-ignored wholesale; only `projects/example/` is tracked.
 
+**New to renovating, or past the design stage?** The [UK renovation guides](docs/guides/README.md) cover every stage, project type and room, with approvals, costs, hiring, site management, snagging and handover. Each new project gets [fill-in templates](templates/project/delivery/) for the same steps in `delivery/`.
+
 See [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans, [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
 
 ## Quick start
@@ -82,13 +84,13 @@ uv run pytest
 openspec list
 ```
 
-## License
-
-MIT
-
 ## Using it in a claude.ai Project
 
 Claude Projects can't run the `reno` CLI, but they can work through the same team and procedures in chat.
 
-- **Preferred:** once this repo is on GitHub, add it to the Project with **+ Add content → GitHub**.
-- **Until then:** run `scripts/export-claude-project.sh`. Upload the files in `tmp/claude-project/` as Project knowledge, and paste `_PROJECT_INSTRUCTIONS.txt` (from [docs/claude-project/instructions.md](docs/claude-project/instructions.md)) into the Project's custom instructions. Re-run the script and re-upload after changes.
+- **Preferred:** add this GitHub repo to the Project with **+ Add content → GitHub**.
+- **Without GitHub:** run `scripts/export-claude-project.sh`. Upload the files in `tmp/claude-project/` as Project knowledge, and paste `_PROJECT_INSTRUCTIONS.txt` (from [docs/claude-project/instructions.md](docs/claude-project/instructions.md)) into the Project's custom instructions. Re-run the script and re-upload after changes.
+
+## License
+
+MIT

@@ -1,0 +1,33 @@
+﻿Cost tracker — {{project}}
+Fill in columns C D F G and I. Don't type over columns E H and J: they are formulas. If nothing is agreed yet put your expected cost in G. Enter every amount INCLUDING VAT and note the VAT rate.
+Ref,Item,Budget £,Contract or quote £,Budget left £,Approved variations £,Other expected £,Forecast £,Paid £,Still to pay £,VAT rate,Notes
+C01,Surveys,,,=C4-H4,,,=D4+F4+G4,,=H4-I4,20%,Surveys and design
+C02,Architect or designer,,,=C5-H5,,,=D5+F5+G5,,=H5-I5,20%,Surveys and design
+C03,Structural engineer,,,=C6-H6,,,=D6+F6+G6,,=H6-I6,20%,Surveys and design
+C04,Party wall surveyor,,,=C7-H7,,,=D7+F7+G7,,=H7-I7,20%,Surveys and design
+C05,Planning and certificates,,,=C8-H8,,,=D8+F8+G8,,=H8-I8,20%,Surveys and design
+C06,Building control,,,=C9-H9,,,=D9+F9+G9,,=H9-I9,20%,Surveys and design
+C07,"Site set-up, skips and scaffold",,,=C10-H10,,,=D10+F10+G10,,=H10-I10,20%,Building work
+C08,Strip-out,,,=C11-H11,,,=D11+F11+G11,,=H11-I11,20%,Building work
+C09,Structure and foundations,,,=C12-H12,,,=D12+F12+G12,,=H12-I12,20%,Building work
+C10,Roof,,,=C13-H13,,,=D13+F13+G13,,=H13-I13,20%,Building work
+C11,Windows and external doors,,,=C14-H14,,,=D14+F14+G14,,=H14-I14,20%,Building work
+C12,External walls and drainage,,,=C15-H15,,,=D15+F15+G15,,=H15-I15,20%,Building work
+C13,Electrics,,,=C16-H16,,,=D16+F16+G16,,=H16-I16,20%,Building work
+C14,Plumbing and heating,,,=C17-H17,,,=D17+F17+G17,,=H17-I17,20%,Building work
+C15,Insulation and ventilation,,,=C18-H18,,,=D18+F18+G18,,=H18-I18,20%,Building work
+C16,Plastering,,,=C19-H19,,,=D19+F19+G19,,=H19-I19,20%,Building work
+C17,Joinery and doors,,,=C20-H20,,,=D20+F20+G20,,=H20-I20,20%,Building work
+C18,Kitchen,,,=C21-H21,,,=D21+F21+G21,,=H21-I21,20%,Building work
+C19,Bathrooms,,,=C22-H22,,,=D22+F22+G22,,=H22-I22,20%,Building work
+C20,Tiling,,,=C23-H23,,,=D23+F23+G23,,=H23-I23,20%,Building work
+C21,Flooring,,,=C24-H24,,,=D24+F24+G24,,=H24-I24,20%,Building work
+C22,Decoration,,,=C25-H25,,,=D25+F25+G25,,=H25-I25,20%,Building work
+C23,Outside and garden,,,=C26-H26,,,=D26+F26+G26,,=H26-I26,20%,Building work
+C24,Living elsewhere and storage,,,=C27-H27,,,=D27+F27+G27,,=H27-I27,20%,Household costs
+C25,Insurance during works,,,=C28-H28,,,=D28+F28+G28,,=H28-I28,20%,Household costs
+C26,"Furniture, blinds and appliances",,,=C29-H29,,,=D29+F29+G29,,=H29-I29,20%,Household costs
+,TOTAL,=SUM(C4:C29),=SUM(D4:D29),=SUM(E4:E29),=SUM(F4:F29),=SUM(G4:G29),=SUM(H4:H29),=SUM(I4:I29),=SUM(J4:J29),,Before contingency
+,Contingency set aside,,,,,,,,,,Type the amount in C31
+,Contingency left,=C31+C30-H30,,,,,,,,,Contingency plus any budget left. Negative means over budget
+,Contingency left %,"=IF(C31=0,"""",ROUND(100*C32/C31,1))",,,,,,,,,Tell the household when this falls below 50

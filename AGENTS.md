@@ -20,9 +20,10 @@ An agent team that turns a UK house floor plan and photos into a renovation desi
 | `.claude/skills/reno-*/` | Stage procedures |
 | `schemas/plan.schema.json` | Geometry model |
 | `src/reno/` | CLI: `new`, `inputs`, `validate`, `areas`, `render`, `model`, `status` |
-| `templates/project/` | Workspace template |
+| `templates/project/` | Workspace template, including `delivery/` (approvals to handover) |
 | `data/rate-cards/` | Cost rates (sample is illustrative only) |
 | `docs/` | Workflow, inputs, tooling catalogue, spikes |
+| `docs/guides/` | UK renovation guides for homeowners, with dated sources. Re-check fees, VAT and regulations before quoting them |
 | `openspec/changes/` | Active changes. Phase 1: `establish-renovation-agent-team`; Phase 2: `add-first-fix-trade-agents` |
 
 ## Developing

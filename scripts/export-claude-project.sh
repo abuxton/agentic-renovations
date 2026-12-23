@@ -26,6 +26,8 @@ declare -a FILES=(
   "templates/project/decisions.md:template-decisions.md"
   "data/rate-cards/uk-sample-2026.yaml:rate-card-uk-sample-2026.yaml"
 )
+for f in "$ROOT"/docs/guides/*.md; do FILES+=("docs/guides/$(basename "$f"):guide-$(basename "$f")"); done
+for f in "$ROOT"/templates/project/delivery/*; do FILES+=("templates/project/delivery/$(basename "$f"):template-delivery-$(basename "$f")"); done
 for f in "$ROOT"/.claude/agents/*.md; do FILES+=(".claude/agents/$(basename "$f"):agent-$(basename "$f")"); done
 for d in "$ROOT"/.claude/skills/reno-*/; do n="$(basename "$d")"; FILES+=(".claude/skills/$n/SKILL.md:skill-$n.md"); done
 
