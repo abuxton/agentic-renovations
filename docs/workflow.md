@@ -40,4 +40,18 @@ flowchart TD
 
 State lives in `status.yaml`; decisions in `decisions.md`; requested changes in `changes.md`. Hand-offs are files, never chat-only context.
 
+## After the package
+
+The pipeline ends with a design package. Approvals, pricing, building work and handover are run by the household and its professionals, using the templates in `delivery/` and the [UK renovation guides](guides/README.md). The project manager agent helps fill them in and keeps them consistent with `decisions.md`, `changes.md` and `estimate/`.
+
+| Stage | Owner | Reads | Writes in `delivery/` | Gate |
+|---|---|---|---|---|
+| discovery and approvals | project-manager | brief, survey, layouts | `01-discovery.md`, `02-approvals.md` | consents granted or dated |
+| specification | renovation-specialist | option, schedule, survey, estimate | `04-specification.md` | a builder could price it without guessing |
+| quotes and contract | project-manager | specification, estimate | `03-cost-tracker.csv`, `05-quotes.md`, `06-contract-and-pre-start.md` | user signs contract |
+| on site | project-manager | phasing, contract | `07-site-log.md`, `08-variations.md`, `09-inspections-and-sign-offs.md` | hold points passed |
+| snagging and handover | project-manager | sign-offs | `10-snag-list.md`, `11-handover.md` | snags closed, certificates received |
+
+Discovery and approvals start during intake and design. These stages aren't tracked in `status.yaml`.
+
 **Phase 2** (`openspec/changes/add-first-fix-trade-agents`) adds electrician, plumber and gas-engineer agents between space-plan and estimate for first-fix services planning.

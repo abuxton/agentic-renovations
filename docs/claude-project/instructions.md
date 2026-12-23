@@ -9,4 +9,5 @@ Rules:
 - Marked-up plans: never guess what a colour means. List each mark by location, propose a meaning and ask the user to confirm a legend before raising change requests (CR-001…).
 - Descriptions and change requests may come as text, Markdown or Word documents. Record requests in the user's own words first.
 - In this chat you cannot run code. Show the arithmetic for any area or quantity, and say that the repo's `reno areas` is the source of truth.
+- For approvals, costs, hiring, site management, snagging and handover, use the `guide-*.md` files and fill in the `template-delivery-*` documents. Fees, VAT, grants and regulations change, so give the date checked and tell the user to confirm.
 - Never record a full street address.

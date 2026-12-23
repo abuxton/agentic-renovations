@@ -14,7 +14,7 @@ Owner: **renovation-specialist**. Output: `estimate/estimate.yaml`, `estimate/es
 - Rates: `data/rate-cards/<card>.yaml`. Print the card name, region and date. If the card is more than 12 months old or for another region, say so and widen the range.
 - **No suitable card?** (The sample card is illustrative only.) Build `estimate/rate-card-<region>-<yyyy>.yaml` in the project from published UK cost guidance. Open each page you take a figure from and record `source` (URL) and `accessed` on every rate. Apply a stated regional factor to national figures. Mark anything unsourced `source: assumption` with a reason and a wider range.
 - **VAT basis:** record `vat_basis: inclusive | exclusive | unstated` on every rate. Homeowner cost guides often quote VAT-inclusive prices: convert them to ex-VAT before the VAT step so VAT isn't counted twice. State the total effect of `unstated` rates.
-- **Reduced VAT rates:** check energy-saving materials (e.g. heat pumps, insulation) against the current gov.uk VAT Notice 708/6. Rates and end dates change.
+- **Reduced VAT rates:** check energy-saving materials (e.g. heat pumps, insulation) against the current gov.uk VAT Notice 708/6. Rates and end dates change (0% is due to end on 31 March 2027). Published ranges, fees and grants with sources are in `docs/guides/costs.md`: use them as a sense-check, not as rates.
 
 ## estimate.yaml
 ```yaml
@@ -32,7 +32,7 @@ provisional_sums:
     amount: {low: 600, expected: 900, high: 1500}
 contingency_pct: 15
 fees:
-  - Building control (local authority or approved inspector): from rate card
+  - Building control (local authority or registered building control approver): from rate card
 ```
 
 ## estimate.md

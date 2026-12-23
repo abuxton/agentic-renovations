@@ -8,7 +8,7 @@ description: Sequence UK renovation works by trade dependency with durations, in
 Owner: **renovation-specialist**. Output: `estimate/phasing.md`.
 
 ## Standard UK sequence
-1. Pre-start: surveys (asbestos R&D, structural, party wall notices: 2 months for party structure notices), building-control application or building notice, skip/scaffold licences, lead times for kitchens (6–10 weeks) and steels.
+1. Pre-start: surveys (asbestos R&D, structural, party wall notices in England and Wales: 2 months for party structures, 1 month for boundary walls and excavation), building-control application or building notice, skip/scaffold licences, lead times for kitchens (6–10 weeks) and steels.
 2. Strip-out and soft demolition.
 3. Structural: propping, openings, steels, padstones. **Building-control inspection.**
 4. **First fix:** electrics (cables, back boxes), plumbing (supply and waste), heating pipework, gas runs (Gas Safe), ventilation ducting. Inspections before covering.
