@@ -2,6 +2,8 @@
 
 A team of AI agents (project manager, architect, renovation specialist and interior designer) that turns a **UK house floor plan and room photos** into a **first-pass renovation design package**: a measured plan, 2D and 3D models, a condition survey, layout options, an interior concept, finish schedule, indicative cost estimate and phased build plan.
 
+Alongside the agents, the [UK renovation guides](docs/guides/README.md) and [templates](#renovation-guides-and-templates) help you run the job itself: approvals, costs, hiring, site work, sign-offs and snagging.
+
 **UK only, metric only.** Regulations follow the nation recorded in the brief (England, Wales, Scotland or Northern Ireland). Costs are in GBP with VAT.
 
 > **Design guidance, not professional sign-off.** Outputs help you brief and challenge professionals. Anything involving structure, gas, electrics, drainage, hazardous materials, fire safety or permits must be checked by a qualified person. Every deliverable lists these under *Requires qualified professional*.
@@ -26,8 +28,6 @@ flowchart LR
 - **Stage procedures** are skills in [`.claude/skills/reno-*`](.claude/skills/).
 - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
 - **Projects** live in `projects/<name>/`. Real client projects are git-ignored wholesale; only `projects/example/` is tracked.
-
-**New to renovating, or past the design stage?** The [UK renovation guides](docs/guides/README.md) cover every stage, project type and room, with approvals, costs, hiring, site management, snagging and handover. Each new project gets [fill-in templates](templates/project/delivery/) for the same steps in `delivery/`.
 
 See [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans, [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
 
@@ -68,6 +68,23 @@ uv run reno areas projects/example
 uv run reno render projects/example
 uv run reno model projects/example --format all --preview
 ```
+
+## Renovation guides and templates
+
+The agents take you as far as a design package. The **[UK renovation guides](docs/guides/README.md)** cover the whole job, from first idea to the end of the defects period. Start with that index: it matches each task to a guide and a template.
+
+| Guide | Covers |
+|---|---|
+| [Stages](docs/guides/stages.md) | What happens when, and what must be true before you move on |
+| [Project types](docs/guides/project-types.md) | Kitchens, lofts, extensions, whole-house, period homes, flats and more |
+| [Rooms](docs/guides/rooms.md) | What to decide, specify and check in each room |
+| [Approvals](docs/guides/approvals.md) | Planning, building control and party wall rules by UK nation |
+| [Costs](docs/guides/costs.md) | Price ranges, contingency, VAT and grants |
+| [Hiring and contracts](docs/guides/hiring-and-contracts.md) | Quotes, builder checks, contracts and stage payments |
+| [Running the job](docs/guides/running-the-job.md) | Changes, inspections, snagging and handover |
+| [Sources](docs/guides/sources.md) | Where the facts came from and when to re-check them |
+
+`reno new` puts eleven [fill-in templates](templates/project/delivery/) in each project's `delivery/` folder, including a cost tracker, specification, sign-off sheets and snag list. Run it again on an older project to add them. It never overwrites your files.
 
 ## Roadmap
 
