@@ -64,6 +64,8 @@ The wall figure won't cover a large steel opening. HomeInspire gives £5,000–�
 | Insurance during the works | Get a quote |
 | Decoration, flooring, lights, blinds, garden repair | Often excluded from quotes |
 
+For cabinet prices by supplier see [choosing products](choosing-products.md#kitchens). For heating and solar see [energy and heating](energy-and-heating.md).
+
 Professional figures are from HomeInspire, for London and the South East. HomeInspire says extras like these can add 15–20% to contractor quotes. Its £258 planning fee is out of date.
 
 ## Contingency
@@ -78,6 +80,7 @@ Professional figures are from HomeInspire, for London and the South East. HomeIn
 - Work it out on the **whole** cost including fees and VAT, or make sure VAT is added to it.
 - Contingency is for surprises, not upgrades. Record every use in the [cost tracker](../../templates/project/delivery/03-cost-tracker.csv).
 - Expect to use most of it by the end of strip-out and structure. If it is gone by then, cut scope before finishes are ordered.
+- Which? suggests 10% for a loft, or 15–20% if the structure is complicated, and 10–15% for an extension.
 - One survey (Hiscox, quoted by Fifi McGee) found about two in five renovators overspent, by 20% on average.
 
 ## VAT
@@ -101,7 +104,7 @@ Professional figures are from HomeInspire, for London and the South East. HomeIn
 | Boiler Upgrade Scheme | England and Wales | £7,500 for an air-to-water or ground source heat pump, £2,500 air-to-air, £5,000 biomass | Funded to 2029/30* |
 | Boiler Upgrade Scheme, oil and LPG homes off mains gas | England and Wales | Extra £1,500 on a heat pump | March 2027 |
 | Warm Homes: Local Grant | England | Through councils, for lower-income homes rated EPC D–G | March 2028* |
-| Warm Homes loans | Check eligibility | Low or zero interest loans for heat pumps, solar and batteries | Opened October 2026* |
+| Warm Homes loans | UK homeowners, through approved lenders | Loans for heat pumps, solar and batteries fitted by an MCS installer. Not alongside other government funding for the same item | Opened October 2026* |
 | ECO4 | Great Britain | Supplier-funded measures | **31 December 2026** |
 
 \* From a secondary source. Scotland and Northern Ireland have their own schemes: start with Home Energy Scotland or nidirect. Apply **before** work starts, because most schemes don't pay for work already done.

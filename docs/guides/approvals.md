@@ -32,7 +32,7 @@ Single-storey rear extensions that are often permitted development, if every oth
 
 \* From a planning-fee comparison site, not an official page. Confirm before you budget.
 
-This is a first filter, not a full test. Other limits cover plot coverage, side extensions, materials and windows. Lofts in England: up to 40 m³ added for terraces and 50 m³ for other houses, counting earlier additions, and not on designated land.
+This is a first filter, not a full test. Other limits cover plot coverage, side extensions, materials and windows. [Heat pumps](energy-and-heating.md#heating) and [solar panels](energy-and-heating.md#solar-panels-and-batteries) have their own rules. Lofts in England: up to 40 m³ added for terraces and 50 m³ for other houses, counting earlier additions, and not on designated land.
 
 **Get a certificate.** If you rely on permitted development, a lawful development certificate proves it when you sell. In England it costs half the planning fee (£287.50 for a house extension).
 
@@ -99,6 +99,6 @@ Under the CDM Regulations 2015 (Great Britain) a homeowner's client duties norma
 | Tree works consent | Protected trees or trees in a conservation area |
 | Sustainable drainage approval (SAB) | Wales, 100 m² or more of construction with drainage implications |
 | Highway licence | Skip, scaffold or materials on the road, or a dropped kerb |
-| Grid connection notice | Heat pump, EV charger, solar or battery. The installer normally does this |
+| Grid connection notice | Heat pump, EV charger, solar or battery. Larger systems need permission first. The installer normally does this ([details](energy-and-heating.md#solar-panels-and-batteries)) |
 
 Sources: [sources.md](sources.md#approvals).

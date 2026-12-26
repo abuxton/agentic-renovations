@@ -1,0 +1,61 @@
+# Facts in this repo that go out of date. `uv run reno sources` lists the ones that need checking.
+# checked: when someone last opened the source. expires: last day the fact holds (omit if no known end date).
+# Keep "Known dates" in docs/guides/sources.md in step with the expiry dates here (tests check this).
+review_after_days: 180
+facts:
+  - id: eco4
+    fact: ECO4 supplier-funded measures are open
+    used_in: [docs/guides/costs.md]
+    source: https://www.ofgem.gov.uk/environmental-and-social-schemes/energy-company-obligation-eco
+    checked: 2026-12-23
+    expires: 2026-12-31
+  - id: part-l-current
+    fact: The current Approved Document L applies to new applications (England)
+    used_in: [docs/guides/approvals.md, docs/guides/energy-and-heating.md]
+    source: https://assets.publishing.service.gov.uk/media/69c2aa1ebd142c66ffe44373/FHBS_Circular.pdf
+    checked: 2026-12-23
+    expires: 2027-03-23
+  - id: vat-energy-saving
+    fact: 0% VAT on installed energy-saving materials
+    used_in: [docs/guides/costs.md, docs/guides/project-types.md]
+    source: https://www.gov.uk/guidance/vat-on-energy-saving-materials-and-heating-equipment-notice-7086
+    checked: 2026-12-23
+    expires: 2027-03-31
+  - id: bus-oil-lpg
+    fact: Extra £1,500 heat pump grant for oil and LPG homes
+    used_in: [docs/guides/costs.md]
+    source: https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get
+    checked: 2026-12-23
+    expires: 2027-03-31
+  - id: energy-price-cap
+    fact: Energy price cap unit rates, and no VAT on electricity
+    used_in: [data/energy-prices.yaml, docs/guides/energy-and-heating.md]
+    source: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027
+    checked: 2026-12-26
+    expires: 2027-03-31
+  - id: solar-pd-transition
+    fact: Either the old or new solar permitted development limits can be used (England)
+    used_in: [docs/guides/energy-and-heating.md]
+    source: https://www.planningportal.co.uk/permission/common-projects/solar-panels/planning-permission-solar-equipment-mounted-on-a-house-or-a-block-of-flats-or-on-a-building/
+    checked: 2026-12-26
+    expires: 2027-08-27
+  - id: planning-fee-england
+    fact: Householder planning application fee £575 (England)
+    used_in: [docs/guides/approvals.md, docs/guides/costs.md]
+    source: https://www.legislation.gov.uk/uksi/2026/1192/made
+    checked: 2026-12-23
+  - id: bus-grant
+    fact: Boiler Upgrade Scheme £7,500 for an air-to-water or ground source heat pump
+    used_in: [docs/guides/costs.md, docs/guides/energy-and-heating.md]
+    source: https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get
+    checked: 2026-12-23
+  - id: smoke-control
+    fact: Smoke control penalties, up to £300 for smoke and £1,000 for unauthorised fuel (England)
+    used_in: [docs/guides/energy-and-heating.md]
+    source: https://www.gov.uk/smoke-control-area-rules
+    checked: 2026-12-26
+  - id: kitchen-unit-prices
+    fact: Which? kitchen cabinet prices from its May 2025 mystery shop
+    used_in: [docs/guides/choosing-products.md]
+    source: https://www.which.co.uk/reviews/fitted-kitchens/article/planning-a-kitchen/kitchen-costs-aNKz99x2RUQy
+    checked: 2026-12-26

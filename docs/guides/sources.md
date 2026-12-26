@@ -1,14 +1,16 @@
 # Sources
 
-Every page below was opened on **23 December 2026** unless marked. Official pages come first. Where a commercial site is the only source, the guides say so.
+Every page below was opened on **23 December 2026** unless marked. The sections on energy and heating and on products were opened on **26 December 2026**. Official pages come first. Where a commercial site is the only source, the guides say so.
 
-**Re-check before relying on them:** fees, VAT, grants and building regulations change most often. Known dates:
+**Re-check before relying on them:** fees, VAT, grants and building regulations change most often. `uv run reno sources` lists the facts that have ended, end soon or haven't been checked for six months, from [`data/dated-facts.yaml`](../../data/dated-facts.yaml). Known dates:
 
 | Date | What changes |
 |---|---|
 | 31 December 2026 | ECO4 ends |
 | 24 March 2027 | New Approved Document L takes effect (England) |
 | 31 March 2027 | 0% VAT on energy-saving materials ends, and the extra £1,500 heat pump grant for oil and LPG homes |
+| 31 March 2027 | Energy price cap rates change, and electricity's VAT relief ends |
+| 27 August 2027 | The older solar permitted development limits can no longer be used (England) |
 | 2027 or later | Commercial Payments Bill (retention ban) could become law |
 
 ## Starting-point guides
@@ -20,6 +22,7 @@ Every page below was opened on **23 December 2026** unless marked. Official page
 | [Fifi McGee, where to start](https://fifimcgee.co.uk/blog/step-by-step-renovating-a-house-where-to-start) and [renovation costs](https://fifimcgee.co.uk/blog/house-renovation-costs-how-much-is-a-renovation) | Feasibility, quoting, 2026 cost ranges | One author's experience and a survey of 50 |
 | [Smith Interiors](https://smithinteriors.uk/post/whole-house-renovation) | Sequence, contingency | Repeats the FMB's 10–20% |
 | [Which? home improvements](https://www.which.co.uk/l/home-improvements) | Index of guides on damp, insulation, grants and trades | We opened the index and used the separate Which? pages listed below |
+| [Which? transform your home](https://www.which.co.uk/topic/transform-your-home) | Basis for the energy and product guides | About 35 linked guides read. See [what we couldn't read](#which-what-is-behind-the-paywall) |
 | [House & Garden, renovators on renovating](https://www.houseandgarden.co.uk/article/renovators-on-renovating) | Not used | The page couldn't be opened |
 | Three YouTube videos | Not used | Not watched |
 
@@ -78,6 +81,48 @@ Room-by-room decisions and typical snags are trade practice, not quoted from a s
 - [HMRC VAT Notice 708](https://www.gov.uk/guidance/buildings-and-construction-vat-notice-708) (5% rates) and [Notice 708/6](https://www.gov.uk/guidance/vat-on-energy-saving-materials-and-heating-equipment-notice-7086) (energy-saving materials)
 - [GOV.UK, Boiler Upgrade Scheme amounts](https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get), [Ofgem, ECO4](https://www.ofgem.gov.uk/environmental-and-social-schemes/energy-company-obligation-eco), [Warm Homes loans](https://www.gov.uk/warm-homes-loan-scheme)
 - Other scheme details: [Retrofit Planner](https://www.retrofitplanner.co.uk/guides/warm-homes-plan-2026/) (unofficial)
+
+## Energy and heating
+
+**Official**
+- [Ofgem, price cap January to March 2027](https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027)
+- [GOV.UK, Boiler Plus factsheet](https://assets.publishing.service.gov.uk/media/5b2cc1e2ed915d586e2d8fe9/Boiler_Plus_Factsheet_v3.pdf) (England)
+- [GOV.UK, carbon monoxide alarms circular](https://assets.publishing.service.gov.uk/media/62e398bed3bf7f75bc16c03f/Divisional_Circular_letter_ADJ_amendments.pdf) and [smoke control area rules](https://www.gov.uk/smoke-control-area-rules) (England)
+- [GOV.UK, Smart Export Guarantee](https://www.gov.uk/government/publications/smart-export-guarantee-seg-earn-money-for-exporting-the-renewable-electricity-you-have-generated) and [Warm Homes loan eligibility](https://www.gov.uk/warm-homes-loan-scheme/eligibility)
+- Planning Portal (England): [heat pumps](https://www.planningportal.co.uk/info/200130/common_projects/27/heat_pumps/2) and [solar panels](https://www.planningportal.co.uk/permission/common-projects/solar-panels/planning-permission-solar-equipment-mounted-on-a-house-or-a-block-of-flats-or-on-a-building/)
+- [LABC, replacement windows and trickle vents](https://www.labc.co.uk/news/replacement-windows-and-trickle-vents)
+- [MCS, telling the electricity network operator](https://mcscertified.com/?p=4894)
+
+**Independent**
+- [Carbon Brief, heat pump running costs](https://www.carbonbrief.org/factcheck-what-it-really-costs-to-heat-a-home-in-the-uk-with-a-heat-pump) (measured boiler and heat pump efficiency)
+- [U-value comparison by nation](https://currentedition.co.uk/page-u-values). We didn't check its window figures against the Approved Documents themselves
+
+**Which?**
+- Insulation: [how to insulate](https://www.which.co.uk/reviews/insulation/article/how-to-insulate-your-home-aGWRW8t8YX1j), [loft costs and savings](https://www.which.co.uk/reviews/insulation/article/how-to-buy-loft-insulation/loft-insulation-costs-and-savings-abthT7S8rcJT)
+- Double glazing: [buying](https://www.which.co.uk/reviews/double-glazing/article/how-to-buy-double-glazing-aN4Ac0R520fy), [questions answered](https://www.which.co.uk/reviews/double-glazing/article/your-double-glazing-questions-answered-axmeM9O8g4FO), [repairs](https://www.which.co.uk/reviews/double-glazing/article/double-glazing-repairs-and-maintenance-aBN7R3u2m4nS), [independent firms](https://www.which.co.uk/reviews/double-glazing/article/independent-double-glazing-companies-aXABt3C20JOq)
+- Heating: [heat pumps and boilers compared](https://www.which.co.uk/reviews/ground-and-air-source-heat-pumps/article/heat-pumps-vs-boilers-aGFzZ6o6YtXw), [air source heat pumps](https://www.which.co.uk/reviews/ground-and-air-source-heat-pumps/article/air-source-heat-pumps-explained-al5MC4f773Zq), [boiler controls](https://www.which.co.uk/reviews/boilers/article/boiler-controls-and-thermostats-akDks8x1rSPe), [electric heating](https://www.which.co.uk/reviews/home-heating-systems/article/home-heating-systems/electric-central-heating-auHql4D205XG), [underfloor heating](https://www.which.co.uk/reviews/underfloor-heating-systems/article/electric-vs-water-underfloor-heating-installation-efficiency-and-user-reviews-compared-aHwmd2v074yr)
+- Solar: [costs](https://www.which.co.uk/reviews/solar-panels/article/solar-panels/solar-panel-costs-aDxBY2v7kr60), [payback](https://www.which.co.uk/reviews/solar-panels/article/solar-panels/are-solar-panels-worth-it-aIzWf7E3P0dO), [buying advice](https://www.which.co.uk/reviews/solar-panels/article/solar-panels/buying-advice-for-solar-panels-avuN96O3Tapz), [installation](https://www.which.co.uk/reviews/solar-panels/article/solar-panels/solar-panel-installation-aiRvu3N6OyEN)
+- Stoves and fires: [rules](https://www.which.co.uk/reviews/gas-and-electric-fires-and-stoves/article/wood-burning-stoves-fines-and-regulations-aTIkJ0D44wqH), [pollution](https://www.which.co.uk/reviews/gas-and-electric-fires-and-stoves/article/stoves-and-pollution-aIPXC8g7lbu5), [gas fires](https://www.which.co.uk/reviews/gas-and-electric-fires-and-stoves/article/buying-a-gas-fire-or-stove-ay3Vy5h2O9Xg)
+
+## Products and suppliers
+
+- Which? kitchens: [costs](https://www.which.co.uk/reviews/fitted-kitchens/article/planning-a-kitchen/kitchen-costs-aNKz99x2RUQy), [brands](https://www.which.co.uk/reviews/fitted-kitchens/article/best-kitchen-brands/best-and-worst-kitchen-brands-am0wR5V2seJ3), [Howdens owners](https://www.which.co.uk/news/article/homeowners-tell-us-what-its-like-to-own-a-howdens-kitchen-a8Id63p0hLWz), [Ikea owners](https://www.which.co.uk/news/article/homeowners-tell-us-what-its-really-like-to-own-an-ikea-kitchen-acYj23E9pfXs), [maintenance](https://www.which.co.uk/news/article/nine-maintenance-tips-to-keep-your-kitchen-looking-good-ayYht2H67gcz)
+- Which? bathrooms: [brands](https://www.which.co.uk/reviews/bathrooms/article/best-bathroom-brands/best-and-worst-bathroom-brands-aoWaF8x1wRwH), [trends and practical limits](https://www.which.co.uk/news/article/bathroom-trends-aTnVX3P8GUEF)
+- Which? building work: [loft costs](https://www.which.co.uk/reviews/loft-conversions/article/loft-conversion-costs-aS7Fq6I69hGS), [loft steps](https://www.which.co.uk/reviews/loft-conversions/article/loft-conversions-step-by-step-guide-aXRe24q7i8Y5), [extension costs](https://www.which.co.uk/reviews/extensions/article/extension-planning/extension-costs-anL178r2kMTX), [extension planning](https://www.which.co.uk/reviews/extensions/article/extension-planning/extension-planning-atZIZ5R5RQXO)
+
+The worktop table, spend and save table, card payment advice and quartz dust warning are general knowledge, not taken from these pages.
+
+### Which? what is behind the paywall
+
+Which? shows these only to members, so the guides don't use them:
+
+- full price tables for kitchens, bathrooms, lofts, extensions, windows, insulation and underfloor heating
+- brand scores for kitchens, bathrooms, windows, boilers and solar panels
+- its solar cost table by system size
+
+We didn't open its separate reviews of single brands, its Trusted Traders search or its legal service.
+
+**Where we differ from Which?:** carbon monoxide alarms and trickle vents follow the official pages above. Which? gives C as the minimum window rating. The comparison we used gives B in England and Wales.
 
 ## Hiring, contracts and rights
 
