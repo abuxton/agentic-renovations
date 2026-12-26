@@ -2,7 +2,7 @@
 
 Practical guidance for running a UK home renovation, from first idea to the end of the defects period. The agents produce the design package. These guides and the templates in [`templates/project/delivery/`](../../templates/project/delivery/) carry it through approvals, pricing, building work and handover.
 
-> **Guidance, not professional advice.** Rules differ by UK nation and by property, and they change. Facts here were checked on **23 December 2026** against the pages in [sources.md](sources.md). Check again before you spend money or start work.
+> **Guidance, not professional advice.** Rules differ by UK nation and by property, and they change. Facts here were checked on **23 and 26 December 2026** against the pages in [sources.md](sources.md). Check again before you spend money or start work. `uv run reno sources` lists the facts that are due.
 
 ## Guides
 
@@ -13,6 +13,8 @@ Practical guidance for running a UK home renovation, from first idea to the end 
 | [Rooms](rooms.md) | Decide and specify each room, and know what to check when it's finished |
 | [Approvals](approvals.md) | Work out planning, building control, party wall and other consents by nation |
 | [Costs](costs.md) | Set a budget, compare published cost ranges, and handle VAT and contingency |
+| [Energy and heating](energy-and-heating.md) | Choose insulation, windows, heating, solar and stoves, and compare running costs |
+| [Choosing products](choosing-products.md) | Compare kitchens, bathrooms, worktops and suppliers |
 | [Hiring and contracts](hiring-and-contracts.md) | Get comparable quotes, check builders, agree a contract and pay in stages |
 | [Running the job](running-the-job.md) | Manage the site, changes, inspections, snagging, handover and problems |
 | [Sources](sources.md) | See where each fact came from and when to re-check it |
@@ -28,6 +30,7 @@ Practical guidance for running a UK home renovation, from first idea to the end 
 | Track budget, quotes, changes and payments | [Cost tracker](../../templates/project/delivery/03-cost-tracker.csv) (opens in Excel, Numbers or Sheets) | [Costs](costs.md) |
 | Tell a builder exactly what to price | [Specification](../../templates/project/delivery/04-specification.md) | [Rooms](rooms.md) |
 | Invite and compare quotes | [Quote comparison](../../templates/project/delivery/05-quotes.md) | [Hiring](hiring-and-contracts.md#getting-comparable-quotes) |
+| Compare kitchen, window, heating or solar suppliers | [Specialist quotes](../../templates/project/delivery/05b-specialist-quotes.md) | [Choosing products](choosing-products.md) |
 | Check I'm ready to sign and start | [Contract and pre-start checklist](../../templates/project/delivery/06-contract-and-pre-start.md) | [Contracts](hiring-and-contracts.md#the-contract) |
 | Run the job week by week | [Site log](../../templates/project/delivery/07-site-log.md) | [Running the job](running-the-job.md) |
 | Agree a change to the work or price | [Variations](../../templates/project/delivery/08-variations.md) | [Changes](running-the-job.md#changes) |

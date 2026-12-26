@@ -30,6 +30,7 @@ Decoration, flooring, doors and lighting swaps on existing circuits.
 - **Cost driver:** moving services. Keeping the sink, hob or toilet in place saves the most.
 - **BC:** a like-for-like swap usually needs none. New circuits, work near a bath or shower, new or altered drainage, moved gas appliances, new windows and structural openings do. In Wales most kitchen electrical work is notifiable too.
 - **Order:** design and order → strip out → repairs → first fix → plaster → units or sanitaryware → tile → second fix → seal, test, snag.
+- **Choosing suppliers:** see [choosing products](choosing-products.md).
 - **Watch for:** ordering before measuring finished walls, and starting before everything is on site.
 
 ## Internal layout change
@@ -49,6 +50,8 @@ Decoration, flooring, doors and lighting swaps on existing circuits.
 
 ## Energy upgrade
 
+Full guide: [energy and heating](energy-and-heating.md).
+
 - **Order:** repairs and dry walls → draught-proofing with proper ventilation → loft, wall and floor insulation → windows → right-sized heating → solar and battery.
 - **Check first:** a whole-house assessment. Solid walls, exposed sites and old buildings need vapour-open design.
 - **BC:** applies to boilers, windows, re-roofing and renovating walls, roofs or floors. Registered installers can self-certify many of these.
@@ -62,6 +65,7 @@ Decoration, flooring, doors and lighting swaps on existing circuits.
 - **BC:** always. Expect new floor joists, a 30-minute protected stair with fire doors down to an exit, mains interlinked alarms on every storey, insulation, and stair headroom of about 2 m (1.9 m is sometimes accepted under a slope).
 - **Planning:** often permitted development in England within 40 m³ for a terrace or 50 m³ for other houses. Not in conservation areas and other designated land.
 - **Order:** scaffold → steels and floor → stair or access → roof and dormer → windows → first fix → insulate → plaster → second fix.
+- **Ask what "builder's finish" includes.** It often leaves out decoration, flooring and the bathroom.
 - **Watch for:** the bedroom lost to the stair, and upgrading every door on the escape route.
 
 ## Garage conversion

@@ -57,6 +57,8 @@ claude                                # then: "Use the project-manager agent to 
 | `reno review <project> [--option N]` | HTML page to check the digitised plan against the source sheet, floor by floor |
 | `reno present <project>` | Presentation site: overview, option and phase pages with change-highlighted plans, timeline and costs ([docs](docs/presentation.md)) |
 | `reno status <project>` | Show pipeline stage status |
+| `reno running-costs --gas-used KWH` or `--heat KWH` | Compare yearly heating costs for gas, a heat pump and direct electric. Add `--gas` and `--electricity` for your own rates |
+| `reno sources [--within DAYS] [--strict]` | List guide facts that have expired, end soon or need re-checking |
 
 The 3D model is built from `plan.yaml`: walls are extruded with door and window openings cut out, floors are shaded by room type, windows are glazed, and walls whose load-bearing status is **unknown** are shown in rust so they stand out. Open the `.gltf` in Blender, Sweet Home 3D (via OBJ), macOS Reality Converter, or any web glTF viewer.
 
@@ -80,11 +82,13 @@ The agents take you as far as a design package. The **[UK renovation guides](doc
 | [Rooms](docs/guides/rooms.md) | What to decide, specify and check in each room |
 | [Approvals](docs/guides/approvals.md) | Planning, building control and party wall rules by UK nation |
 | [Costs](docs/guides/costs.md) | Price ranges, contingency, VAT and grants |
+| [Energy and heating](docs/guides/energy-and-heating.md) | Insulation, windows, heating, solar and stoves |
+| [Choosing products](docs/guides/choosing-products.md) | Comparing kitchens, bathrooms, worktops and suppliers |
 | [Hiring and contracts](docs/guides/hiring-and-contracts.md) | Quotes, builder checks, contracts and stage payments |
 | [Running the job](docs/guides/running-the-job.md) | Changes, inspections, snagging and handover |
 | [Sources](docs/guides/sources.md) | Where the facts came from and when to re-check them |
 
-`reno new` puts eleven [fill-in templates](templates/project/delivery/) in each project's `delivery/` folder, including a cost tracker, specification, sign-off sheets and snag list. Run it again on an older project to add them. It never overwrites your files.
+`reno new` puts twelve [fill-in templates](templates/project/delivery/) in each project's `delivery/` folder, including a cost tracker, specification, sign-off sheets and snag list. Run it again on an older project to add them. It never overwrites your files.
 
 ## Roadmap
 
