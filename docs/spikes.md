@@ -32,23 +32,16 @@ Time-boxed questions for each `evaluate` item in [tooling.md](tooling.md). Use t
 
 **Run on 27 December 2026, KitchenBuilder commit `a5dcefa`. Result: useful as an optional viewer, not as a base to build on.** Two kitchens were drawn: the example (two facing runs) and a private one (an L-shape with a third run in the next room).
 
-```bash
-git clone https://github.com/gatopeich/KitchenBuilder ~/src/KitchenBuilder
-uv run --with numpy --with pillow python scripts/kitchenbuilder_spike.py \
-  projects/example/design/kitchen.yaml --kitchenbuilder ~/src/KitchenBuilder
-open tmp/kitchenbuilder/kitchen.html
-```
+The spike's script is now `reno kitchen`. To repeat it: `uv run reno kitchen projects/example --draw`.
 
 | Works | Doesn't |
 |---|---|
 | Room, doors, windows and units from our plan, in one HTML file | **No licence.** The code and product textures stay its author's, so we can't copy them into this repo or publish pages made with them |
-| Doors, drawers, oven and lighting respond to clicks, and hovering shows sizes | Fronts open only on the first wall and the one facing it. On side walls the script draws them closed |
-| No network use apart from three.js, from a public CDN | Assumes its author's room: half the kitchen is hidden from over 2.65 m away, and some lights are at fixed positions. The script corrects the first |
-| | Its starter kitchen has doors facing the wall and a worktop covering the sink. The script avoids both |
+| Doors, drawers, oven and lighting respond to clicks, and hovering shows sizes | Fronts open only on the first wall and the one facing it. On side walls we draw them closed |
+| No network use apart from three.js, from a public CDN | Assumes its author's room: half the kitchen is hidden from over 2.65 m away, and some lights are at fixed positions. We correct the first |
+| | Its starter kitchen has doors facing the wall and a worktop covering the sink. We avoid both |
 | | Labels are partly in Spanish. Finishes are a short fixed list |
 | | Wiring and elevation drawings are written for the author's kitchen and fail on any other |
 | | No costs, unit list or layout checks |
 
-The layout checks and the unit schedule are ours and work without KitchenBuilder. The schedule gives the quantities that would let `reno costs` price a kitchen unit by unit instead of as one job.
-
-**Before adopting:** ask the author to add a licence, then write an OpenSpec change. `kitchen.yaml` and its checks don't have to wait for that.
+**Decision:** adopted as an optional add-on, fetched from its own repository when a drawing is asked for (OpenSpec change `add-kitchen-layouts`, [docs/kitchens.md](kitchens.md)). The layout checks and unit counts are ours and work without it. Pages it makes stay private until its author adds a licence.

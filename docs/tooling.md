@@ -43,7 +43,7 @@ The core pipeline needs only Claude Code, git, Python 3.12 and uv. Everything el
 | Sweet Home 3D | Homeowner-friendly furnishing of the OBJ model | evaluate — [S-02](spikes.md#s-02-sweet-home-3d) | Free, approachable; check OBJ import fidelity |
 | ezdxf | DXF export for architects/CAD | evaluate — [S-03](spikes.md#s-03-dxf-and-ifc-export) | Lets professionals start from our geometry |
 | IfcOpenShell | IFC/BIM export | evaluate — [S-03](spikes.md#s-03-dxf-and-ifc-export) | Rich semantics; heavy for this scale |
-| KitchenBuilder | Clickable 3D kitchen from `kitchen.yaml` | evaluate — [S-07](spikes.md#s-07-kitchenbuilder) | Works from our plan, but has no licence: use your own checkout, never copy it here |
+| KitchenBuilder | Clickable 3D kitchen from `kitchen.yaml` | optional — `reno kitchen --draw`, [docs](kitchens.md) | Fetched when first used. It has no licence, so never copy it here or publish its pages. Findings: [S-07](spikes.md#s-07-kitchenbuilder) |
 | FloorplanToBlender3d | Plan image → 3D directly | rejected (as primary) | Skips validated plan.yaml; measurements can't be checked |
 
 ## Plan and photo AI

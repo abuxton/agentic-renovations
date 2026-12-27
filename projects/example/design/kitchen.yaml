@@ -1,5 +1,5 @@
-# Synthetic kitchen for spike S-07 (scripts/kitchenbuilder_spike.py). Widths in mm,
-# left to right as you face each wall. Room shape, doors and windows come from the plan.
+# Synthetic kitchen, laid out on ../plan.yaml. Widths in mm, left to right as you face each wall.
+# Check and count it: uv run reno kitchen projects/example   Format: docs/kitchens.md
 title: Example terrace kitchen
 plan: ../plan.yaml
 rooms: [kitchen]

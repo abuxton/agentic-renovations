@@ -21,6 +21,7 @@ Owner: **architect**. Output: `design/plan-option-<n>.yaml` (+ `.svg`, `.gltf`, 
    uv run reno model projects/<p> --option <n> --preview
    ```
 4. Check practical clearances (metric, UK practice): kitchen working aisles ≥ 1.0 m (1.2 m for two cooks), 1.0 m behind dining chairs, door clear widths ≥ 0.775 m where accessibility matters, island ≥ 1.0 m from runs, WC centre ≥ 0.4 m from a side wall.
+   For a new kitchen, write `design/kitchen.yaml` once the layout is selected (format: `docs/kitchens.md`) and run `uv run reno kitchen projects/<p>`. Fix what it flags, or explain it. Offer `--draw` for a 3D page, and tell the user to keep that page private.
 5. Write `design/layouts.md`:
 
 ```markdown

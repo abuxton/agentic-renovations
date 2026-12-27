@@ -22,3 +22,5 @@ projects/*
 !projects/example/
 projects/example/inputs/derived/
 projects/example/presentation/
+# 3D pages contain KitchenBuilder's code and textures, which have no licence. Never commit them.
+*-3d.html

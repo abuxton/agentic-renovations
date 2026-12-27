@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from reno import kitchen, walls
 from reno.paths import REPO_ROOT
 
 LEVELS = ("low", "expected", "high")
@@ -125,6 +126,7 @@ class Costs:
     vat: Markup
     title: str = ""
     unused_overrides: list[str] = field(default_factory=list)
+    unpriced_units: list[str] = field(default_factory=list)  # in the kitchen layout, but on no line
 
     def option(self, option_id: str) -> CostOption:
         for o in self.options:
@@ -329,6 +331,33 @@ def _load_card(project: Path, ref: str) -> dict:
     raise CostError(f"rate card not found: {ref} (looked in the project folder and the repo)")
 
 
+def _kitchen_counts(project: Path, ref: str) -> dict[str, float]:
+    path = project / ref
+    if not path.is_file():
+        raise CostError(f"cost lines count units from a kitchen layout, but {path} does not exist")
+    try:
+        return kitchen.quantities(kitchen.load_layout(path).runs)
+    except walls.LayoutError as exc:
+        raise CostError(f"kitchen layout: {exc}") from None
+
+
+def _kitchen_key(data: dict) -> str | None:
+    qty = data.get("qty")
+    return qty.removeprefix("kitchen.") if isinstance(qty, str) and qty.startswith("kitchen.") else None
+
+
+def _count_from_kitchen(data: dict, counts: dict[str, float], ref: str) -> dict:
+    """The line with `qty: kitchen.<name>` replaced by the number in the layout."""
+    key = _kitchen_key(data)
+    if key is None:
+        return data
+    try:
+        qty = kitchen.quantity(counts, key)
+    except walls.LayoutError as exc:
+        raise CostError(f"line '{data.get('id')}' qty: {exc}") from None
+    return {**data, "qty": qty, "qty_from": data.get("qty_from") or f"{key} in {ref}"}
+
+
 def _line(data: dict, group: str, card: dict | None, option_ids: set[str], vat_pct: float) -> Line:
     line_id = data.get("id")
     if not line_id:
@@ -416,7 +445,11 @@ def load_costs(project: Path, overrides: dict[str, dict] | None = None) -> Costs
     if len(set(vat.pct.values())) != 1:
         raise CostError("vat_pct: give a single rate")
     vat_pct = vat.pct["expected"]
-    lines = [_line(d, group, card, set(ids), vat_pct) for group in ("works", "fees") for d in data.get(group) or []]
+    raw_lines = [(d, group) for group in ("works", "fees") for d in data.get(group) or []]
+    counted = {key for d, _ in raw_lines if (key := _kitchen_key(d))}
+    layout = str(data.get("kitchen", kitchen.LAYOUT_FILE))
+    counts = _kitchen_counts(project, layout) if counted else {}
+    lines = [_line(_count_from_kitchen(d, counts, layout), group, card, set(ids), vat_pct) for d, group in raw_lines]
     seen: set[str] = set()
     for name in ids + [ln.id for ln in lines]:
         if name in seen:
@@ -426,7 +459,7 @@ def load_costs(project: Path, overrides: dict[str, dict] | None = None) -> Costs
         raise CostError("no works or fees lines to price")
     costs = Costs(lines, options, _markup(data.get("prelims_pct", 0), "prelims_pct"),
                   _markup(data.get("contingency_pct", 15), "contingency_pct"), vat,
-                  title=str(data.get("title", "")))
+                  title=str(data.get("title", "")), unpriced_units=kitchen.unpriced(counts, counted))
     raw = read_overrides(project) if overrides is None else overrides
     taxed = {ln.id: ln.markups for ln in lines}
     checked = {k: _override(k, v, vat_pct, taxed.get(k, True)) for k, v in raw.items()}

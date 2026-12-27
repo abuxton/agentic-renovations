@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 from reno import costs as costs_mod
-from reno import costs_report, energy, facts
+from reno import costs_report, energy, external, facts, kitchen, kitchenbuilder, walls
 from reno import plan as plan_mod
 from reno.ingest import ingest
 from reno import workspace
@@ -367,6 +367,44 @@ def cmd_sources(args: argparse.Namespace) -> int:
     return 1 if args.strict and any(r.state in ("expired", "stale") for r in results) else 0
 
 
+def cmd_kitchen(args: argparse.Namespace) -> int:
+    if not check_project(args.project, args.command):
+        return 1
+    path = args.project / (args.layout or kitchen.LAYOUT_FILE)
+    if not path.is_file():
+        log_error(f"no kitchen layout: {path} does not exist")
+        log_hint("list the units on each wall in it; format: docs/kitchens.md")
+        log_hint("for a worked example: uv run reno kitchen projects/example")
+        return 1
+    try:
+        layout = kitchen.load_layout(path)
+        print(kitchen.schedule(layout) + "\n")
+        problems = kitchen.check(layout.runs)
+        for problem in problems:
+            print(f"⚠ {problem}", file=sys.stderr)
+        if not problems:
+            log_success("the units fit the walls, clear the doors and windows, and leave room to work")
+        if not args.draw:
+            return 0
+        out = args.out or path.with_name(f"{path.stem}-3d.html")
+        tool = kitchenbuilder.TOOL
+        download = not args.kitchenbuilder and not tool.downloaded
+        if args.dry_run:
+            if download:
+                log_info(f"[DRY-RUN] Would download {tool.repo} to {tool.folder}")
+            log_info(f"[DRY-RUN] Would write {out}")
+            return 0
+        if download:
+            log_info(f"downloading {tool.name} from {tool.repo} (first time only)")
+        kitchenbuilder.write_page(layout, args.kitchenbuilder or external.fetch(tool), out)
+    except (walls.LayoutError, external.ExternalToolError, OSError) as exc:
+        log_error(str(exc))
+        return 1
+    log_success(f"open {out} (needs the internet to show the drawing)")
+    log_info("For your own use: KitchenBuilder has no licence, and the page contains its code. Don't publish it.")
+    return 0
+
+
 def _load_costs(project: Path, command: str) -> costs_mod.Costs | None:
     if not check_project(project, command):
         return None
@@ -385,6 +423,8 @@ def _load_costs(project: Path, command: str) -> costs_mod.Costs | None:
         return None
     for name in costs.unused_overrides:
         print(f"⚠ override for '{name}' matches no line in {costs_mod.COSTS_FILE}, so it is not used", file=sys.stderr)
+    if costs.unpriced_units:
+        print(f"⚠ in the kitchen layout but not priced: {', '.join(costs.unpriced_units)}", file=sys.stderr)
     return costs
 
 
@@ -523,6 +563,7 @@ examples (run from the repo root):
   uv run reno costs projects/example                every cost line with its sources
   uv run reno override projects/my-house floor-tile --vendor "My Tiles" --price 62 --vat inclusive
                                                     use a price you found instead
+  uv run reno kitchen projects/example --draw       check a kitchen layout and draw it in 3D
   uv run reno running-costs --gas-used 12000        compare yearly heating costs
   uv run reno sources                               list guide facts that need re-checking
 
@@ -595,6 +636,16 @@ def build_parser() -> argparse.ArgumentParser:
     co.add_argument("--html", action="store_true", help="write <project>/presentation/costs.html and a page per option")
     co.add_argument("--dry-run", action="store_true", help="with --html, show what would be written")
     co.add_argument("--today", type=date.fromisoformat, default=date.today(), help=argparse.SUPPRESS)
+
+    ki = add("kitchen", "check a kitchen layout, count its units and optionally draw it in 3D", cmd_kitchen,
+             "check <project>/design/kitchen.yaml against the plan and count the units, worktop and plinth.\n"
+             "--draw downloads KitchenBuilder from its own repository the first time. format: docs/kitchens.md")
+    ki.add_argument("--layout", type=Path, help="another layout, relative to the project (default: design/kitchen.yaml)")
+    ki.add_argument("--draw", action="store_true", help="also write a 3D page next to the layout")
+    ki.add_argument("--out", type=Path, help="with --draw, where to write the page")
+    ki.add_argument("--kitchenbuilder", type=Path, metavar="FOLDER", help="with --draw, use your own copy of "
+                    "KitchenBuilder instead of downloading the version we checked")
+    ki.add_argument("--dry-run", action="store_true", help="with --draw, show what would be downloaded and written")
 
     ov = add("override", "replace a sourced price with one from a vendor you found", cmd_override,
              "record your own price for a cost line in <project>/estimate/overrides.yaml and show what it changes.\n"

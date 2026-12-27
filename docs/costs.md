@@ -57,6 +57,10 @@ fees:
 
 **Rate cards.** Name a card with `rate_card: estimate/rate-card-<region>-<yyyy>.yaml` and use `card: <key>` in place of `sources`. The card's source, link and VAT working come with it. A line can add `factor` and `factor_why`.
 
+**Kitchen quantities.** `qty: kitchen.base-600` counts from `design/kitchen.yaml`. See [kitchens](kitchens.md#pricing-from-the-layout).
+
+**Many lines from one shop.** List it once under `suppliers:` with a YAML anchor (`&shop`), then use `{ <<: *shop, prices: { low: 114 } }`. The example does this.
+
 **Fees with no VAT.** `markups: false` leaves a statutory fee out of contingency and VAT.
 
 The middle figure is `medium` here and `expected` in rate cards and `presentation.yaml`. Both names work.
