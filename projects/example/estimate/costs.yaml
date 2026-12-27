@@ -1,0 +1,232 @@
+# Example cost breakdown with real published prices, checked on 27 December 2026. Format: docs/costs.md
+# Each source records what the page says. `reno costs` works out the rates, VAT and totals.
+title: Example terrace, kitchen costs
+options:
+  - { id: kitchen, title: "New kitchen, opened to the utility" }
+  - { id: kitchen-hall, title: "New kitchen, and hall opened to the living room" }
+
+prelims_pct:
+  pct: { low: 5, medium: 8, high: 12 }
+  why: "Site set-up: protection, access, supervision and clearing up. Our assumption, not a published figure."
+contingency_pct:
+  pct: 15
+  why: "From the brief. Matches the typical-renovation band in docs/guides/costs.md."
+vat_pct:
+  pct: 20
+  why: "Standard rate for work on an existing home."
+  url: https://www.gov.uk/guidance/buildings-and-construction-vat-notice-708
+
+works:
+  - id: kitchen-units
+    trade: Kitchen
+    item: New kitchen, same position
+    covers: "taking out the old kitchen, units, worktops and fitting. Check appliances, which the low source doesn't list"
+    sources:
+      - name: BestBuilders, medium kitchen (8–12 units), budget finish
+        url: https://www.bestbuilders.co.uk/costs/kitchen-renovation-cost-uk
+        accessed: 2026-12-27
+        vat: inclusive
+        prices: { low: 5750 }
+        note: Bottom of £5,750–£8,250. Already holds a contingency allowance, so ours is on top.
+      - name: Victorian Plumbing, typical all-in kitchen
+        url: https://www.victorianplumbing.co.uk/bathroom-ideas-and-inspiration/how-much-does-a-newly-fitted-kitchen-cost
+        accessed: 2026-12-27
+        published: 2026-01-20
+        vat: unstated
+        prices: { medium: 11000 }
+        note: Top of the £10,000–£11,000 the page calls typical for 2026.
+      - name: Victorian Plumbing, top of mid-range
+        url: https://www.victorianplumbing.co.uk/bathroom-ideas-and-inspiration/how-much-does-a-newly-fitted-kitchen-cost
+        accessed: 2026-12-27
+        published: 2026-01-20
+        vat: unstated
+        prices: { high: 25000 }
+        note: Mid-range is £12,000–£25,000. Bespoke kitchens cost more.
+      - name: BestBuilders, medium kitchen, standard finish
+        url: https://www.bestbuilders.co.uk/costs/kitchen-renovation-cost-uk
+        accessed: 2026-12-27
+        vat: inclusive
+        figure: £7,650–£11,000
+
+  - id: utility-wall
+    trade: Structure
+    item: Take down the wall between kitchen and utility
+    covers: a stud wall that holds nothing up. An engineer or builder must confirm that first
+    medium: midpoint
+    sources:
+      - name: BestBuilders, non-load-bearing stud wall
+        url: https://www.bestbuilders.co.uk/guides/costs/load-bearing-wall-removal-cost
+        accessed: 2026-12-27
+        vat: unstated
+        prices: { low: 400, high: 900 }
+
+  - id: hall-opening
+    trade: Structure
+    item: Open the hall to the living room, with a steel beam
+    covers: props, beam, labour and making good
+    options: [kitchen-hall]
+    medium: midpoint
+    sources:
+      - name: BestBuilders, room-width knock-through with one beam
+        url: https://www.bestbuilders.co.uk/guides/costs/load-bearing-wall-removal-cost
+        accessed: 2026-12-27
+        vat: unstated
+        prices: { low: 2500, high: 4000 }
+        note: The page calls this all-in, so it may overlap with the engineer and building control lines.
+
+  - id: electrics
+    trade: Electrics
+    item: Kitchen circuits, sockets and lighting
+    covers: a registered electrician's labour and materials
+    medium: midpoint
+    sources:
+      - name: Trade2Base, kitchen rewire with dedicated circuits
+        url: https://www.trade2base.com/blog/rewiring-costs-uk
+        accessed: 2026-12-27
+        published: 2026-06-08
+        vat: unstated
+        prices: { low: 800, high: 2000 }
+      - name: MyJobQuote, electricians' answers
+        url: https://www.myjobquote.co.uk/questions/cost-to-rewire-a-kitchen
+        accessed: 2026-12-27
+        figure: individual answers run from about £1,000 to £4,500
+        note: Anecdotes, not a price table, but a sign that the high figure could be exceeded.
+
+  - id: ceiling-skim
+    trade: Plastering
+    item: Skim the kitchen ceiling
+    qty: 15.75
+    unit: m2
+    qty_from: kitchen floor area from `reno areas`
+    covers: plaster and labour, once the textured coating has been tested for asbestos
+    medium: midpoint
+    sources:
+      - name: Fantastic Services, skim a ceiling, outside London and the South East
+        url: https://www.fantasticservices.com/cost-guides/handyman/plastering/
+        accessed: 2026-12-27
+        vat: inclusive
+        prices: { low: 20, high: 35 }
+
+  - id: wall-skim
+    trade: Plastering
+    item: Skim the kitchen walls
+    qty: 43.2
+    unit: m2
+    qty_from: 16.00 m perimeter × 2.7 m height, doors and windows not taken off
+    covers: plaster and labour
+    medium: midpoint
+    sources:
+      - name: Fantastic Services, skim an existing wall, outside London and the South East
+        url: https://www.fantasticservices.com/cost-guides/handyman/plastering/
+        accessed: 2026-12-27
+        vat: inclusive
+        prices: { low: 15, high: 25 }
+
+  - id: floor-tile
+    trade: Floors
+    item: Tile the kitchen floor
+    qty: 15.75
+    unit: m2
+    qty_from: kitchen floor area from `reno areas`
+    covers: mid-range tiles, adhesive, grout and fitting
+    sources:
+      - name: less.co.uk, floor tiling supplied and fitted
+        url: https://less.co.uk/home-improvements/tiling/cost
+        accessed: 2026-12-27
+        published: 2026-12-25
+        vat: unstated
+        prices: { low: 85, medium: 105, high: 130 }
+        note: The page gives £50–£70 per m² for fitting alone. Useful if you buy the tiles yourself.
+
+  - id: decorate-kitchen
+    trade: Decorating
+    item: Paint the kitchen
+    covers: walls, ceiling, woodwork and usually the paint
+    sources:
+      - name: less.co.uk, kitchen walls and ceiling
+        url: https://less.co.uk/home-improvements/painting-decorating/cost
+        accessed: 2026-12-27
+        published: 2026-12-25
+        vat: unstated
+        prices: { low: 350, medium: 450, high: 650 }
+
+  - id: decorate-living
+    trade: Decorating
+    item: Paint the opened-up hall and living room
+    options: [kitchen-hall]
+    covers: walls, ceiling, woodwork and usually the paint
+    sources:
+      - name: less.co.uk, living room of 20–30 m²
+        url: https://less.co.uk/home-improvements/painting-decorating/cost
+        accessed: 2026-12-27
+        published: 2026-12-25
+        vat: unstated
+        prices: { low: 500, medium: 600, high: 850 }
+
+  - id: skip
+    trade: Site
+    item: 8-yard skip
+    covers: delivery, collection and a normal load. A permit to stand it on the road is extra
+    sources:
+      - name: less.co.uk skip survey, North West typical price
+        url: https://less.co.uk/blog/research/skip-hire-prices-2026
+        accessed: 2026-12-27
+        published: 2026-10-30
+        vat: inclusive
+        prices: { medium: 300 }
+        note: From 14 firms in the North West.
+      - name: less.co.uk skip survey, range for Great Britain
+        url: https://less.co.uk/blog/research/skip-hire-prices-2026
+        accessed: 2026-12-27
+        published: 2026-10-30
+        vat: inclusive
+        prices: { low: 281, high: 360 }
+
+fees:
+  - id: asbestos-test
+    trade: Surveys and approvals
+    item: Test the textured ceiling coating for asbestos
+    covers: a surveyor's visit and one sample
+    sources:
+      - name: less.co.uk, surveyor visit for one sample
+        url: https://less.co.uk/home-improvements/asbestos-survey/cost
+        accessed: 2026-12-27
+        published: 2026-12-10
+        vat: unstated
+        prices: { low: 100, medium: 115, high: 150 }
+
+  - id: structural-engineer
+    trade: Surveys and approvals
+    item: Structural engineer's calculations for the hall beam
+    options: [kitchen-hall]
+    covers: calculations and drawings
+    sources:
+      - name: MyJobQuote, load-bearing wall calculations
+        url: https://www.myjobquote.co.uk/costs/structural-engineer
+        accessed: 2026-12-27
+        published: 2026-11-02
+        vat: unstated
+        prices: { low: 300, high: 900 }
+      - name: MyJobQuote, average engineer job
+        url: https://www.myjobquote.co.uk/costs/structural-engineer
+        accessed: 2026-12-27
+        published: 2026-11-02
+        vat: unstated
+        prices: { medium: 450 }
+        note: Average across common household jobs, not only beams.
+      - name: HomeOwners Alliance, calculations for a beam
+        url: https://hoa.org.uk/advice/guides-for-homeowners/i-am-improving/structural-engineer-cost/
+        accessed: 2026-12-27
+        published: 2026-12-15
+        figure: £60–£950
+
+  - id: building-control
+    trade: Surveys and approvals
+    item: Building control charge
+    sources:
+      - name: Knowsley Council charges 2026/27, building notice for internal alterations
+        url: https://www.knowsley.gov.uk/sites/default/files/2026-06/No4%202627%20Fees%20and%20Charges%20Domestic%20Applications.pdf
+        accessed: 2026-12-27
+        vat: inclusive
+        prices: { low: 374.40, medium: 450, high: 582 }
+        note: Work worth under £2,000, £2,001–£5,000 and £10,001–£20,000. A nearby council, used as a stand-in until the local one gives a price.

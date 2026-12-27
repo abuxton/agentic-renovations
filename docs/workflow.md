@@ -34,7 +34,7 @@ flowchart TD
 | survey | renovation-specialist | photos, index.yaml, brief | survey/*.md | — |
 | space-plan | architect | plan, survey, CRs | design/plan-option-*.yaml, layouts.md | user selects option |
 | concept | interior-designer | selected option, survey, brief | design/concept.md, schedule.yaml | — |
-| estimate | renovation-specialist | option, schedule, rate card | estimate/estimate.* | within budget or VE agreed |
+| estimate | renovation-specialist | option, schedule, rate card, published prices | estimate/costs.yaml, estimate.md | within budget or VE agreed |
 | phasing | renovation-specialist | estimate, brief | estimate/phasing.md | — |
 | package | project-manager | everything | package/README.md | rubric ≥ 4 on every criterion |
 

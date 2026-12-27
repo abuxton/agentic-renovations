@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from reno.costs import COSTS_FILE, Costs, apply_to_presentation, load_costs, typed_figures
 from reno.model3d import build_mesh, to_isometric_svg
 from reno.plan import load_plan, polygon_area
 from reno.render import changed_levels, plan_changes, render_svg
@@ -61,7 +62,7 @@ def _date(v) -> dt.date:
     return v if isinstance(v, dt.date) else dt.date.fromisoformat(str(v))
 
 
-def _page(title: str, body: str, nav: str = "") -> str:
+def page(title: str, body: str, nav: str = "") -> str:
     return (
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -314,6 +315,8 @@ def _cost_block(item: dict) -> str:
             ["Trade", "Expected ex VAT"],
             [[r["label"], _money(r["amount"])] for r in sorted(item["breakdown"], key=lambda r: -r["amount"])],
             {1}) + "</details>"
+    if item.get("cost_page"):
+        out += f"<p><a href='{escape(item['cost_page'])}'>See every line, its low, medium and high figures and their sources</a></p>"
     return out
 
 
@@ -356,8 +359,16 @@ def _running_total(data: dict, budget: dict | None) -> str:
 
 # ---------------------------------------------------------------- pages
 
-def build_presentation(project: Path, data: dict) -> dict[str, str]:
-    """Return {relative filename: html} for the presentation folder."""
+def build_presentation(project: Path, data: dict, costs: Costs | None = None) -> dict[str, str]:
+    """Return {relative filename: html} for the presentation folder. `costs` replaces the costs typed in `data`."""
+    cost_note = ""
+    if costs:
+        typed = typed_figures(data) if costs.overridden else []
+        data = apply_to_presentation(data, costs)
+        cost_note = "<p><a href='costs.html'>Every cost line and where its figures come from</a></p>"
+        if typed:
+            cost_note += ("<p class='disclaimer'>You have replaced some sourced prices with your own. These parts of this page "
+                          f"were typed in and don't include them: {escape(', '.join(typed))}.</p>")
     base = load_plan(project / data.get("base_plan", "plan.yaml"))
     budget = data.get("budget")
     phases = data.get("phases", [])
@@ -369,7 +380,7 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
     disclaimer = f"<p class='disclaimer'>{escape(data.get('disclaimer', ''))}</p>" if data.get("disclaimer") else ""
 
     def nav(current: str) -> str:
-        items = [("Overview", "index.html")]
+        items = [("Overview", "index.html")] + ([("Costs", "costs.html")] if costs else [])
         items += [(f"Option {o['id']}", f"option-{o['id']}.html") for o in options]
         items += [(f"Phase {p['id']}", f"phase-{p['id']}.html") for p in phases]
         return "<nav>" + " · ".join(
@@ -417,7 +428,7 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
         f"<h2>The finished house</h2>{final_fig}"
         f"<h2>Programme</h2><div class='figure'>{timeline_svg(phases)}<div class='caption'>Solid = funded now; "
         f"hatched = later, dates illustrative. Hover a bar for dates.</div></div>{phase_table}"
-        f"<h2>Cost against budget</h2><div class='figure'>{range_svg(cost_rows, budget)}<div class='caption'>"
+        f"<h2>Cost against budget</h2>{cost_note}<div class='figure'>{range_svg(cost_rows, budget)}<div class='caption'>"
         f"Dot = expected, whisker = low–high, all incl. contingency and VAT. Shaded band = budget. "
         f"Hollow dot = not yet funded.</div></div>"
         f"<details><summary>Table view</summary>{_table(['Item', 'Low', 'Expected', 'High'], [[r['label'], _money(r['cost']['low']), _money(r['cost']['expected']), _money(r['cost']['high'])] for r in cost_rows], {1, 2, 3})}</details>"
@@ -429,7 +440,7 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
         + (f"<h2>Key risks</h2>{_list(data.get('risks', []))}" if data.get("risks") else "")
         + (f"<h2>Documents</h2><ul class='tight'>{links}</ul>" if links else "")
     )
-    pages["index.html"] = _page(data["title"], overview, nav("Overview"))
+    pages["index.html"] = page(data["title"], overview, nav("Overview"))
 
     # ---- option pages
     for o in options:
@@ -458,7 +469,7 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
         review = Path(o["plan"]).stem + "-review.html"
         if (project / review).exists():
             body += f"<p><a href='{up}{review}'>Check against the source sheet (review page)</a></p>"
-        pages[f"option-{o['id']}.html"] = _page(f"Option {o['id']}", body, nav(f"Option {o['id']}"))
+        pages[f"option-{o['id']}.html"] = page(f"Option {o['id']}", body, nav(f"Option {o['id']}"))
 
     # ---- phase pages
     prev_plan = base
@@ -499,15 +510,24 @@ def build_presentation(project: Path, data: dict) -> dict[str, str]:
             + (f"<h2>Change requests</h2>{_list(p.get('crs', []))}" if p.get("crs") else "")
             + cost
         )
-        pages[f"phase-{p['id']}.html"] = _page(f"Phase {p['id']}", body, nav(f"Phase {p['id']}"))
+        pages[f"phase-{p['id']}.html"] = page(f"Phase {p['id']}", body, nav(f"Phase {p['id']}"))
     return pages
 
 
 def write_presentation(project: Path, data_path: Path, out_dir: Path) -> list[Path]:
-    data = yaml.safe_load(data_path.read_text())
+    costs = load_costs(project) if (project / COSTS_FILE).is_file() else None
+    pages = build_presentation(project, yaml.safe_load(data_path.read_text()), costs)
+    if costs:
+        from reno.costs_report import build_cost_pages  # imports this module for its page shell
+
+        pages |= build_cost_pages(costs, dt.date.today())
+    return write_pages(pages, out_dir)
+
+
+def write_pages(pages: dict[str, str], out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
-    for name, html in build_presentation(project, data).items():
-        (out_dir / name).write_text(html)
+    for name, html in pages.items():
+        (out_dir / name).write_text(html, encoding="utf-8")
         written.append(out_dir / name)
     return written

@@ -98,6 +98,18 @@ The agents take you as far as a design package. The **[UK renovation guides](doc
 - **Phase 2** (`add-first-fix-trade-agents`): electrician, plumber and gas-engineer agents for first-fix services planning, a services model and a clash register.
 - Spikes: Blender renders, Sweet Home 3D, DXF/IFC export, floor-plan recognition, photo restyling ([docs/spikes.md](docs/spikes.md)).
 
+## Costs you can check
+
+`uv run reno costs projects/example` breaks a project's costs down line by line. Each line shows its low, medium and high figures, the page each one came from, and how that price became the figure used. Assumptions are marked.
+
+Found a better price? Replace the sourced one and see what it does to the total:
+
+```bash
+uv run reno override projects/my-house floor-tile --vendor "Example Tiles" --price 62 --vat inclusive --url https://example.com/tile
+```
+
+The sourced figures are kept, and `--remove` goes back to them. Add `--html` to `reno costs` for a web page. See [docs/costs.md](docs/costs.md).
+
 ## Development
 
 This repo uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven changes (`openspec/`) and Conventional Commits.
