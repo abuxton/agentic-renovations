@@ -258,3 +258,10 @@ def test_costs_command_explains_problems(tmp_path, capsys):
     (folder / c.COSTS_FILE).unlink()
     assert main(["costs", str(folder)]) == 1
     assert "docs/costs.md" in capsys.readouterr().err
+
+
+def test_a_phase_priced_on_top_of_another_says_so(tmp_path):
+    costs = c.load_costs(project(tmp_path))
+    out = c.apply_to_presentation({"options": [{"id": "1"}], "phases": [{"id": "2"}]}, costs)
+    assert out["phases"][0]["breakdown_note"].startswith("Extra cost on top of Small.")
+    assert "Extra cost" not in out["options"][0]["breakdown_note"]

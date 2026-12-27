@@ -511,7 +511,10 @@ def apply_to_presentation(data: dict, costs: Costs) -> dict:
             target["buildup"] = [{"label": label, "amount": t[key]["expected"]} for key, label in STEPS
                                  if abs(t[key]["expected"]) >= 0.5]
             target["breakdown"] = [{"label": n, "amount": v} for n, v in tr.items() if abs(v) >= 0.5]
-            target["breakdown_note"] = "Excluding VAT, before site set-up, fees and contingency."
+            note = "Excluding VAT, before site set-up, fees and contingency."
+            if page.get("minus"):
+                note = f"Extra cost on top of {costs.option(page['minus']).title}. {note}"
+            target["breakdown_note"] = note
             target["cost_page"] = f"costs-{opt.id}.html"
     for item in out["kpis"]:
         if "estimate" in item:
