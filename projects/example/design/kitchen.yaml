@@ -1,0 +1,27 @@
+# Synthetic kitchen for spike S-07 (scripts/kitchenbuilder_spike.py). Widths in mm,
+# left to right as you face each wall. Room shape, doors and windows come from the plan.
+title: Example terrace kitchen
+plan: ../plan.yaml
+rooms: [kitchen]
+runs:
+  - id: party-wall            # the first run faces you when the 3D view opens
+    wall: party-right
+    units:
+      - { kind: larder, width: 600 }
+      - { kind: base, width: 800, name: Pan drawers, drawers: 3 }
+      - { kind: sink, width: 800 }
+      - { kind: dishwasher, width: 600 }
+      - { kind: base, width: 500 }
+      - { kind: oven, width: 600, hob: true }
+      - { kind: base, width: 600 }
+    wall_units:
+      - { kind: gap, width: 600 }
+      - { kind: wall, width: 800 }
+      - { kind: gap, width: 800 }
+      - { kind: wall, width: 600 }
+  - id: utility-side
+    wall: kitchen-side
+    units:
+      - { kind: gap, width: 2300 }
+      - { kind: fridge, width: 600 }
+      - { kind: base, width: 1000 }
