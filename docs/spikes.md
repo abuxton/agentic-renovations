@@ -45,3 +45,18 @@ The spike's script is now `reno kitchen`. To repeat it: `uv run reno kitchen pro
 | | No costs, unit list or layout checks |
 
 **Decision:** adopted as an optional add-on, fetched from its own repository when a drawing is asked for (OpenSpec change `add-kitchen-layouts`, [docs/kitchens.md](kitchens.md)). The layout checks and unit counts are ours and work without it. Pages it makes stay private until its author adds a licence.
+
+## S-08: Floorcery
+**Question:** Can [Floorcery](https://github.com/kafk3d/floorcery) show a bathroom laid out on our `plan.yaml`, and does its licence let us use it?
+**Adopt if:** the room size matches `reno areas`, fittings land where the layout puts them, and the licence allows it. **Time-box:** ½ day.
+
+**Run on 27 December 2026, commit `0869446`. Result: adopted as an optional planner.** Two made-up rooms were opened: a 2.1 × 2.5 m bathroom and the example's downstairs WC. To repeat it: `uv run reno bathroom projects/example --draw`.
+
+| Works | Doesn't |
+|---|---|
+| MIT licence | Fittings are generic shapes, with no prices |
+| Floor area and perimeter match ours | The file has to be imported by hand |
+| Flagged a cramped WC and a missing window | Edits made there don't come back to our files |
+| Made no outside network requests in the trial | Its clearances are its own, not UK standards |
+
+**Not tried:** its agent (MCP) link, its BS 7671 and Part M checks, and kitchens.
