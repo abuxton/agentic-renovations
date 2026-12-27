@@ -10,7 +10,8 @@ from pathlib import Path
 
 import yaml
 
-from reno import energy, facts
+from reno import costs as costs_mod
+from reno import costs_report, energy, facts
 from reno import plan as plan_mod
 from reno.ingest import ingest
 from reno import workspace
@@ -18,7 +19,7 @@ from reno.paths import PROJECTS_DIR
 from reno.model3d import build_mesh, to_gltf, to_isometric_svg, to_obj
 from reno.render import render_svg
 from reno.review import build_review
-from reno.present import write_presentation
+from reno.present import write_pages, write_presentation
 
 
 def log_info(msg: str) -> None:
@@ -278,6 +279,10 @@ def cmd_present(args: argparse.Namespace) -> int:
         log_error(f"{data} is not valid YAML:")
         print(f"  {exc}", file=sys.stderr)
         return 1
+    except costs_mod.CostError as exc:
+        log_error(f"can't use {costs_mod.COSTS_FILE}: {exc}")
+        log_hint("format: docs/costs.md")
+        return 1
     except FileNotFoundError as exc:
         log_error(f"{data.name} refers to a file that does not exist: {exc.filename}")
         log_hint("plan paths in presentation.yaml (base_plan, options[].plan, phases[].plan) "
@@ -362,6 +367,139 @@ def cmd_sources(args: argparse.Namespace) -> int:
     return 1 if args.strict and any(r.state in ("expired", "stale") for r in results) else 0
 
 
+def _load_costs(project: Path, command: str) -> costs_mod.Costs | None:
+    if not check_project(project, command):
+        return None
+    path = project / costs_mod.COSTS_FILE
+    if not path.is_file():
+        log_error(f"no cost lines: {path} does not exist")
+        log_hint("it is written in the estimate stage (renovation-specialist, reno-cost-estimate skill); "
+                 "format: docs/costs.md")
+        log_hint("for a worked example: uv run reno costs projects/example")
+        return None
+    try:
+        costs = costs_mod.load_costs(project)
+    except costs_mod.CostError as exc:
+        log_error(f"can't price {project}: {exc}")
+        log_hint("format: docs/costs.md")
+        return None
+    for name in costs.unused_overrides:
+        print(f"⚠ override for '{name}' matches no line in {costs_mod.COSTS_FILE}, so it is not used", file=sys.stderr)
+    return costs
+
+
+def cmd_costs(args: argparse.Namespace) -> int:
+    costs = _load_costs(args.project, args.command)
+    if costs is None:
+        return 1
+    try:
+        if args.line:
+            costs.line(args.line)
+        chosen = [costs.option(args.option)] if args.option else costs.options
+    except costs_mod.CostError as exc:
+        log_error(str(exc))
+        if args.line:
+            log_hint(f"lines: {', '.join(ln.id for ln in costs.lines)}")
+        return 2
+    if args.html:
+        out = args.project / "presentation"
+        if args.dry_run:
+            log_info(f"[DRY-RUN] Would write cost pages to {out}/")
+            return 0
+        pages = costs_report.build_cost_pages(costs, args.today, has_overview=(out / "index.html").is_file())
+        for path in write_pages(pages, out):
+            log_info(f"wrote {path}")
+        log_success(f"open {out / 'costs.html'}")
+        return 0
+    if args.line:
+        print(costs_report.breakdown_text(costs, chosen[0].id, only=args.line))
+        return 0
+    print("\n\n".join(costs_report.breakdown_text(costs, o.id, brief=args.brief) for o in chosen))
+    print()
+    if args.brief and costs.overridden:
+        log_info("* your own price")
+    stale = costs_mod.stale_sources(costs, args.today)
+    if stale:
+        print(f"⚠ {len(stale)} sources were last checked over a year ago: "
+              f"{', '.join(dict.fromkeys(ln.id for ln, _ in stale))}", file=sys.stderr)
+    log_info("Indicative, for planning only. Not a quote. Line amounts exclude VAT.")
+    return 0
+
+
+def _print_effect(before: costs_mod.Costs, after: costs_mod.Costs, line_id: str) -> None:
+    old, new = before.line(line_id), after.line(line_id)
+    print(f"{'':<40}{'low':>11}{'medium':>11}{'high':>11}")
+    rows = [("this line before, excluding VAT", {k: old.amount(k) for k in costs_mod.LEVELS}),
+            ("this line now, excluding VAT", {k: new.amount(k) for k in costs_mod.LEVELS})]
+    for o in after.options:
+        if new.options is None or o.id in new.options:
+            was, now = (costs_mod.totals(c, o.id)["total"] for c in (before, after))
+            rows += [(f"total [{o.id}]", now), ("  change", {k: now[k] - was[k] for k in costs_mod.LEVELS})]
+    for label, amounts in rows:
+        print(f"{label:<40}" + "".join(f"{costs_report.pounds(amounts[k]):>11}" for k in costs_mod.LEVELS))
+
+
+def cmd_override(args: argparse.Namespace) -> int:
+    costs = _load_costs(args.project, args.command)
+    if costs is None:
+        return 1
+    try:
+        line = costs.line(args.line)
+    except costs_mod.CostError as exc:
+        log_error(str(exc))
+        log_hint(f"lines: {', '.join(ln.id for ln in costs.lines)}")
+        return 2
+    saved = costs_mod.read_overrides(args.project)
+    if args.remove:
+        if args.line not in saved:
+            log_info(f"'{args.line}' has no override; nothing to do")
+            return 0
+        entry = None
+    else:
+        problem = None
+        if not args.vendor or not args.vat or (args.price is None) == (args.total is None):
+            problem = "an override needs --vendor, --vat and either --price or --total"
+        elif args.total is not None and line.qty == 0:
+            problem = f"'{args.line}' has a quantity of 0, so use --price"
+        elif args.line in saved and not args.replace:
+            problem = f"'{args.line}' already uses {saved[args.line].get('vendor')}; add --replace to change it"
+        if problem:
+            log_error(problem)
+            return 2
+        per = 1 if args.total is None else line.qty
+        price = args.price if args.total is None else args.total
+
+        def unit_price(value: float) -> float:
+            return round(value / per, 4)
+
+        entry = {"vendor": args.vendor, "vat": args.vat, "price": unit_price(price)}
+        if args.low is not None or args.high is not None:
+            entry["price"] = {"low": unit_price(price if args.low is None else args.low), "medium": unit_price(price),
+                              "high": unit_price(price if args.high is None else args.high)}
+        if args.extra:
+            entry["extra"] = unit_price(args.extra)
+        entry |= {k: v for k, v in (("extra_note", args.extra_note), ("url", args.url), ("note", args.note)) if v}
+        entry["found"] = args.today
+    changed = {k: v for k, v in saved.items() if k != args.line} | ({args.line: entry} if entry else {})
+    try:
+        after = costs_mod.load_costs(args.project, overrides=changed)
+    except costs_mod.CostError as exc:
+        log_error(str(exc))
+        return 2
+    _print_effect(costs, after, args.line)
+    if entry and line.covers and not args.extra:
+        print(f"⚠ this line covers {line.covers}. If your price leaves any of that out, add it with --extra",
+              file=sys.stderr)
+    path = args.project / costs_mod.OVERRIDES_FILE
+    if args.dry_run:
+        log_info(f"[DRY-RUN] Would write {path}")
+        return 0
+    costs_mod.write_overrides(args.project, changed)
+    log_success(f"{'removed the override from' if args.remove else 'saved to'} {path}")
+    log_hint(f"to update the pages: uv run reno costs {_rel(args.project)} --html, or reno present")
+    return 0
+
+
 def positive(value: str) -> float:
     number = float(value)
     if not 0 < number < float("inf"):
@@ -382,6 +520,9 @@ examples (run from the repo root):
   uv run reno model projects/my-house --preview     3D model + isometric preview
   uv run reno present projects/my-house             build presentation/ from design/presentation.yaml
   uv run reno status projects/my-house              show stage progress
+  uv run reno costs projects/example                every cost line with its sources
+  uv run reno override projects/my-house floor-tile --vendor "My Tiles" --price 62 --vat inclusive
+                                                    use a price you found instead
   uv run reno running-costs --gas-used 12000        compare yearly heating costs
   uv run reno sources                               list guide facts that need re-checking
 
@@ -444,6 +585,37 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--dry-run", action="store_true", help="show what would be written")
 
     add("status", "show pipeline stage status", cmd_status, "print the stages in <project>/status.yaml.")
+
+    co = add("costs", "break costs down line by line, with sources for low, medium and high", cmd_costs,
+             "price <project>/estimate/costs.yaml, with any overrides, and show where every figure comes from.\n"
+             "format: docs/costs.md")
+    co.add_argument("--option", metavar="ID", help="show one cost option only (default: all)")
+    co.add_argument("--line", metavar="ID", help="show one line only")
+    co.add_argument("--brief", action="store_true", help="one row per line, without sources")
+    co.add_argument("--html", action="store_true", help="write <project>/presentation/costs.html and a page per option")
+    co.add_argument("--dry-run", action="store_true", help="with --html, show what would be written")
+    co.add_argument("--today", type=date.fromisoformat, default=date.today(), help=argparse.SUPPRESS)
+
+    ov = add("override", "replace a sourced price with one from a vendor you found", cmd_override,
+             "record your own price for a cost line in <project>/estimate/overrides.yaml and show what it changes.\n"
+             "the sourced figures are kept, and --remove goes back to them.")
+    ov.add_argument("line", help="line id, shown in brackets by `reno costs`")
+    ov.add_argument("--vendor", help="who quoted the price")
+    ov.add_argument("--price", type=positive, metavar="GBP", help="price per unit of the line (m2, job and so on)")
+    ov.add_argument("--total", type=positive, metavar="GBP", help="price for the whole line instead")
+    ov.add_argument("--low", type=positive, metavar="GBP", help="lowest price, if it could vary (same basis as the price)")
+    ov.add_argument("--high", type=positive, metavar="GBP", help="highest price, if it could vary")
+    ov.add_argument("--vat", choices=["inclusive", "exclusive", "none"],
+                    help="does the price include VAT? (none: the vendor doesn't charge it)")
+    ov.add_argument("--extra", type=positive, metavar="GBP", help="add what the price leaves out, such as fitting "
+                    "(same basis as the price)")
+    ov.add_argument("--extra-note", metavar="TEXT", help="what the extra is for")
+    ov.add_argument("--url", help="link to the product or quote")
+    ov.add_argument("--note", help="anything else to remember")
+    ov.add_argument("--replace", action="store_true", help="change an override that is already there")
+    ov.add_argument("--remove", action="store_true", help="go back to the sourced figures")
+    ov.add_argument("--dry-run", action="store_true", help="show the effect without saving it")
+    ov.add_argument("--today", type=date.fromisoformat, default=date.today(), help=argparse.SUPPRESS)
 
     rc = sub.add_parser("running-costs", help="compare yearly heating costs for gas, heat pump and direct electric")
     need = rc.add_mutually_exclusive_group(required=True)

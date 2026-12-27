@@ -9,7 +9,7 @@ from reno.workspace import scaffold
 ROOT = Path(__file__).resolve().parents[1]
 DELIVERY = ROOT / "templates" / "project" / "delivery"
 DOCS = sorted((ROOT / "docs" / "guides").glob("*.md")) + sorted(DELIVERY.glob("*.md"))
-DOCS += [ROOT / "README.md", ROOT / "docs" / "workflow.md"]
+DOCS += [ROOT / "README.md", ROOT / "docs" / "workflow.md", ROOT / "docs" / "costs.md"]
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 
 

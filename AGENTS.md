@@ -19,7 +19,7 @@ An agent team that turns a UK house floor plan and photos into a renovation desi
 | `.claude/agents/` | project-manager, architect, renovation-specialist, interior-designer |
 | `.claude/skills/reno-*/` | Stage procedures |
 | `schemas/plan.schema.json` | Geometry model |
-| `src/reno/` | CLI: `new`, `inputs`, `validate`, `areas`, `render`, `model`, `status`, `running-costs`, `sources` |
+| `src/reno/` | CLI: `new`, `inputs`, `validate`, `areas`, `render`, `model`, `status`, `costs`, `override`, `running-costs`, `sources` |
 | `templates/project/` | Workspace template, including `delivery/` (approvals to handover) |
 | `data/rate-cards/` | Cost rates (sample is illustrative only) |
 | `data/energy-prices.yaml`, `data/dated-facts.yaml` | Dated energy rates, and guide facts that expire. Update both when `uv run reno sources` flags them |

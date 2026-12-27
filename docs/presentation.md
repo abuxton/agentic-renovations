@@ -12,7 +12,7 @@ Plans are compared by geometry: **green** = new wall or opening, **red dashed** 
 
 ## `design/presentation.yaml`
 
-Owned by the project manager. Generate the numbers from `estimate/estimate.yaml` with a script rather than typing them.
+Owned by the project manager. When the project has `estimate/costs.yaml`, `reno present` fills in `cost`, `buildup` and `breakdown` for the options and phases it names, applies any overrides, and adds `costs.html` with every line and its sources. Use `estimate: <cost option>` in `kpis` and `budget_check` in place of a typed figure. See [costs](costs.md#costs-on-the-presentation-pages). Without that file, generate the numbers with a script rather than typing them.
 
 ```yaml
 title: Orangery renovation: options and plan
