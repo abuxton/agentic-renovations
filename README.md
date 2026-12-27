@@ -56,6 +56,7 @@ claude                                # then: "Use the project-manager agent to 
 | `reno model <project> [--format gltf\|obj\|all] [--level ID] [--preview]` | Extrude the plan to a 3D model (one level with `--level`) |
 | `reno review <project> [--option N]` | HTML page to check the digitised plan against the source sheet, floor by floor |
 | `reno present <project>` | Presentation site: overview, option and phase pages with change-highlighted plans, timeline and costs ([docs](docs/presentation.md)) |
+| `reno kitchen <project> [--draw]` | Check a kitchen layout and count its units. `--draw` fetches an optional tool and makes a 3D page ([docs](docs/kitchens.md)) |
 | `reno status <project>` | Show pipeline stage status |
 | `reno running-costs --gas-used KWH` or `--heat KWH` | Compare yearly heating costs for gas, a heat pump and direct electric. Add `--gas` and `--electricity` for your own rates |
 | `reno sources [--within DAYS] [--strict]` | List guide facts that have expired, end soon or need re-checking |
