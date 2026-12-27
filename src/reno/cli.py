@@ -7,6 +7,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import yaml
+
 from reno import energy, facts
 from reno import plan as plan_mod
 from reno.ingest import ingest
@@ -30,14 +32,101 @@ def log_error(msg: str) -> None:
     print(f"✗ {msg}", file=sys.stderr)
 
 
+def log_hint(msg: str) -> None:
+    print(f"  → {msg}", file=sys.stderr)
+
+
+# Files or folders whose presence marks a directory as a project workspace.
+PROJECT_MARKERS = ("status.yaml", "brief.md", "plan.yaml", "inputs", "design")
+
+
+def _is_project(path: Path) -> bool:
+    return path.is_dir() and any((path / m).exists() for m in PROJECT_MARKERS)
+
+
+def _enclosing_project(path: Path) -> Path | None:
+    """The nearest parent of `path` that holds a status.yaml, if any (keeps symlinked paths)."""
+    for parent in path.absolute().parents:
+        if (parent / "status.yaml").is_file():
+            return parent
+    return None
+
+
+def _rel(path: Path) -> str:
+    """`path` relative to the current directory where possible, for copy-pasteable hints."""
+    try:
+        return str(path.absolute().relative_to(Path.cwd().absolute()))
+    except ValueError:
+        return str(path)
+
+
+def check_project(project: Path, command: str) -> bool:
+    """Explain, and return False, when `project` is not a usable project folder."""
+    if not project.exists():
+        log_error(f"project folder not found: {project}")
+        log_hint(f"looked in {project.absolute()}")
+        guess = PROJECTS_DIR / project.name
+        if project.name and _is_project(guess) and guess.absolute() != project.absolute():
+            log_hint(f"did you mean: uv run reno {command} {_rel(guess)}")
+        else:
+            log_hint(f"pass the project folder, e.g. uv run reno {command} projects/example")
+            log_hint("create a new one with: uv run reno new <name>")
+        return False
+    if not project.is_dir():
+        log_error(f"{project} is a file; `reno {command}` needs the project folder")
+        parent = _enclosing_project(project)
+        if parent:
+            log_hint(f"try: uv run reno {command} {_rel(parent)}")
+        return False
+    if (project / "status.yaml").is_file():
+        return True
+    parent = _enclosing_project(project)
+    if parent:
+        log_error(f"{project} is a folder inside a project, not the project folder itself")
+        log_hint(f"commands take the project root ({_rel(parent)}) and find design/, inputs/ etc. inside it")
+        log_hint(f"try: uv run reno {command} {_rel(parent)}")
+        return False
+    if _is_project(project):
+        return True  # a project without status.yaml, e.g. a bare folder holding plan.yaml
+    log_error(f"{project} does not look like a project folder")
+    log_hint(f"expected at least one of: {', '.join(PROJECT_MARKERS)}")
+    log_hint("create one with: uv run reno new <name>   (or point at an existing project folder)")
+    return False
+
+
 def _plan_path(project: Path, option: str | None) -> Path:
     return project / (f"design/plan-option-{option}.yaml" if option else "plan.yaml")
 
 
-def _load_valid(project: Path, option: str | None) -> dict | None:
+def _available_options(project: Path) -> list[str]:
+    return sorted(p.stem.removeprefix("plan-option-")
+                  for p in (project / "design").glob("plan-option-*.yaml"))
+
+
+def _report_missing_plan(project: Path, option: str | None) -> None:
+    path = _plan_path(project, option)
+    options = _available_options(project)
+    if option:
+        log_error(f"layout option '{option}' not found: {path} does not exist")
+        if options:
+            log_hint(f"options in this project: {', '.join(options)}")
+            log_hint(f"pass the part after 'plan-option-', e.g. --option {options[0]}")
+        else:
+            log_hint("this project has no design/plan-option-*.yaml files yet "
+                     "(written in the space-plan stage by the architect)")
+    else:
+        log_error(f"no existing-layout plan: {path} does not exist")
+        log_hint("plan.yaml is written in the digitise stage (architect, reno-digitise-plan skill)")
+        if options:
+            log_hint(f"to use a layout option instead, add --option <id>; available: {', '.join(options)}")
+
+
+def _load_valid(project: Path, option: str | None, command: str) -> dict | None:
+    if not check_project(project, command):
+        return None
     path = _plan_path(project, option)
     if not path.exists():
-        log_error(f"{path} not found")
+        _report_missing_plan(project, option)
         return None
     plan = plan_mod.load_plan(path)
     errors = plan_mod.validate_plan(plan)
@@ -50,14 +139,14 @@ def _load_valid(project: Path, option: str | None) -> dict | None:
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    if _load_valid(args.project, args.option) is None:
+    if _load_valid(args.project, args.option, args.command) is None:
         return 1
     log_success(f"{_plan_path(args.project, args.option)} is valid")
     return 0
 
 
 def cmd_areas(args: argparse.Namespace) -> int:
-    plan = _load_valid(args.project, args.option)
+    plan = _load_valid(args.project, args.option, args.command)
     if plan is None:
         return 1
     unit = plan_mod.area_unit(plan["units"])
@@ -70,7 +159,7 @@ def cmd_areas(args: argparse.Namespace) -> int:
 
 
 def cmd_render(args: argparse.Namespace) -> int:
-    plan = _load_valid(args.project, args.option)
+    plan = _load_valid(args.project, args.option, args.command)
     if plan is None:
         return 1
     out = args.out or _plan_path(args.project, args.option).with_suffix(".svg")
@@ -83,7 +172,7 @@ def cmd_render(args: argparse.Namespace) -> int:
 
 
 def cmd_model(args: argparse.Namespace) -> int:
-    plan = _load_valid(args.project, args.option)
+    plan = _load_valid(args.project, args.option, args.command)
     if plan is None:
         return 1
     if args.level:
@@ -120,8 +209,12 @@ def cmd_model(args: argparse.Namespace) -> int:
 
 
 def cmd_inputs(args: argparse.Namespace) -> int:
+    if not check_project(args.project, "inputs"):
+        return 1
     if not (args.project / "inputs").is_dir():
-        log_error(f"{args.project / 'inputs'} not found; run `reno new` first")
+        log_error(f"no inputs folder: {args.project / 'inputs'} does not exist")
+        log_hint(f"re-run `uv run reno new {args.project.name}` to add missing template folders, "
+                 "then put plans, photos and notes in inputs/")
         return 1
     result = ingest(args.project, dry_run=args.dry_run)
     prefix = "[DRY-RUN] " if args.dry_run else ""
@@ -146,7 +239,7 @@ def cmd_inputs(args: argparse.Namespace) -> int:
 
 
 def cmd_review(args: argparse.Namespace) -> int:
-    plan = _load_valid(args.project, args.option)
+    plan = _load_valid(args.project, args.option, args.command)
     if plan is None:
         return 1
     path = _plan_path(args.project, args.option)
@@ -160,15 +253,39 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 
 def cmd_present(args: argparse.Namespace) -> int:
+    if not check_project(args.project, "present"):
+        return 1
     data = args.project / "design" / "presentation.yaml"
     if not data.exists():
-        log_error(f"{data} not found; see docs/presentation.md for its format")
+        log_error(f"no presentation content: {data} does not exist")
+        log_hint(f"looked in {data.absolute()}")
+        found = sorted(p for p in args.project.rglob("presentation*.yaml") if p != data)
+        if found:
+            log_hint(f"similar files in the project: {', '.join(_rel(p) for p in found)}")
+            log_hint("the command only reads design/presentation.yaml; copy or rename one there")
+        log_hint("it is written in the package stage (project-manager, reno-design-package skill); "
+                 "format: docs/presentation.md")
         return 1
     out = args.project / "presentation"
     if args.dry_run:
         log_info(f"[DRY-RUN] Would write presentation pages to {out}/")
         return 0
-    for path in write_presentation(args.project, data, out):
+    try:
+        written = write_presentation(args.project, data, out)
+    except yaml.YAMLError as exc:
+        log_error(f"{data} is not valid YAML:")
+        print(f"  {exc}", file=sys.stderr)
+        return 1
+    except FileNotFoundError as exc:
+        log_error(f"{data.name} refers to a file that does not exist: {exc.filename}")
+        log_hint("plan paths in presentation.yaml (base_plan, options[].plan, phases[].plan) "
+                 "are relative to the project folder, e.g. design/plan-option-2.yaml")
+        return 1
+    except KeyError as exc:
+        log_error(f"{data.name} is missing a required field: {exc.args[0]!r}")
+        log_hint("check the top level and each options[] / phases[] entry against docs/presentation.md")
+        return 1
+    for path in written:
         log_info(f"wrote {path}")
     log_success(f"open {out / 'index.html'}")
     return 0
@@ -191,6 +308,12 @@ def cmd_new(args: argparse.Namespace) -> int:
 
 
 def cmd_status(args: argparse.Namespace) -> int:
+    if not check_project(args.project, "status"):
+        return 1
+    if not (args.project / "status.yaml").exists():
+        log_error(f"no stage tracker: {args.project / 'status.yaml'} does not exist")
+        log_hint(f"re-run `uv run reno new {args.project.name}` to add it from the template")
+        return 1
     status = workspace.load_status(args.project)
     print(f"Project: {status.get('project')}  —  {status.get('state', 'unknown')}")
     for stage in status.get("stages", []):
@@ -244,46 +367,78 @@ def positive(value: str) -> float:
     return number
 
 
-def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="reno", description="Renovation project tooling")
-    sub = p.add_subparsers(dest="command", required=True)
+PROJECT_HELP = ("path to the project folder: the one holding status.yaml, plan.yaml and design/, "
+                "e.g. projects/example (not its design/ sub-folder). Relative to the current "
+                "directory; symlinked projects work")
 
-    def project_cmd(name: str, help_: str, fn) -> argparse.ArgumentParser:
-        sp = sub.add_parser(name, help=help_)
-        sp.add_argument("project", type=Path, help="project directory, e.g. projects/example")
-        sp.add_argument("--option", help="use design/plan-option-<N>.yaml instead of plan.yaml")
+EPILOG = """\
+examples (run from the repo root):
+  uv run reno new my-house                          scaffold projects/my-house
+  uv run reno inputs projects/my-house              classify inputs, write inputs/manifest.yaml
+  uv run reno validate projects/my-house            check plan.yaml
+  uv run reno render projects/my-house --option 2   render design/plan-option-2.yaml to SVG
+  uv run reno model projects/my-house --preview     3D model + isometric preview
+  uv run reno present projects/my-house             build presentation/ from design/presentation.yaml
+  uv run reno status projects/my-house              show stage progress
+
+every command except `new` takes the project folder, never a sub-folder or a file.
+run `uv run reno <command> -h` for a command's options. workflow: docs/workflow.md
+"""
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="reno", description="Renovation project tooling for a project "
+                                "workspace under projects/<name>/.", epilog=EPILOG,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True, metavar="<command>")
+
+    def add(name: str, help_: str, fn, desc: str, project: bool = True) -> argparse.ArgumentParser:
+        sp = sub.add_parser(name, help=help_, description=desc,
+                            formatter_class=argparse.RawDescriptionHelpFormatter)
+        if project:
+            sp.add_argument("project", type=Path, help=PROJECT_HELP)
         sp.set_defaults(func=fn)
         return sp
 
-    project_cmd("validate", "validate plan.yaml against the schema", cmd_validate)
-    project_cmd("areas", "print room areas and perimeters", cmd_areas)
-    r = project_cmd("render", "render plan.yaml to SVG", cmd_render)
-    r.add_argument("--out", type=Path)
-    r.add_argument("--dry-run", action="store_true")
+    def plan_cmd(name: str, help_: str, fn, desc: str) -> argparse.ArgumentParser:
+        sp = add(name, help_, fn, desc + "\n\nreads <project>/plan.yaml, or "
+                 "<project>/design/plan-option-<ID>.yaml with --option <ID>.")
+        sp.add_argument("--option", metavar="ID", help="use design/plan-option-<ID>.yaml instead of "
+                        "plan.yaml, e.g. --option 2 or --option r3-7a-glass")
+        return sp
 
-    m = project_cmd("model", "extrude plan.yaml into a 3D model (glTF / OBJ)", cmd_model)
-    m.add_argument("--format", choices=["gltf", "obj", "all"], default="gltf")
+    plan_cmd("validate", "validate a plan against the schema", cmd_validate,
+             "check a plan file against schemas/plan.schema.json and geometry rules.")
+    plan_cmd("areas", "print room areas and perimeters", cmd_areas,
+             "print each room's area and perimeter; use these numbers rather than calculating by hand.")
+    r = plan_cmd("render", "render a plan to SVG", cmd_render,
+                 "draw the plan as an SVG next to the plan file (plan.yaml -> plan.svg).")
+    r.add_argument("--out", type=Path, help="output file (default: the plan path with .svg)")
+    r.add_argument("--dry-run", action="store_true", help="show what would be written")
+
+    m = plan_cmd("model", "extrude a plan into a 3D model (glTF / OBJ)", cmd_model,
+                 "extrude walls to storey height and write a 3D model next to the plan file.")
+    m.add_argument("--format", choices=["gltf", "obj", "all"], default="gltf", help="default: gltf")
     m.add_argument("--out", type=Path, help="output path stem (extension is added)")
     m.add_argument("--preview", action="store_true", help="also write an isometric <stem>-3d.svg")
-    m.add_argument("--level", help="export one level only (outputs get a -<level> suffix)")
-    m.add_argument("--dry-run", action="store_true")
+    m.add_argument("--level", help="export one level only, by level id (outputs get a -<level> suffix)")
+    m.add_argument("--dry-run", action="store_true", help="show what would be written")
 
-    rv = project_cmd("review", "write an HTML page to check the plan against its source", cmd_review)
-    rv.add_argument("--dry-run", action="store_true")
+    rv = plan_cmd("review", "write an HTML page to check a plan against its source image", cmd_review,
+                  "write <project>/<plan>-review.html showing the source image beside the render.")
+    rv.add_argument("--dry-run", action="store_true", help="show what would be written")
 
-    pr = sub.add_parser("present", help="build presentation pages (overview, options, phases) from design/presentation.yaml")
-    pr.add_argument("project", type=Path)
-    pr.add_argument("--dry-run", action="store_true")
-    pr.set_defaults(func=cmd_present)
+    pr = add("present", "build the presentation site from design/presentation.yaml", cmd_present,
+             "build <project>/presentation/ (overview, option and phase pages) from\n"
+             "<project>/design/presentation.yaml. format: docs/presentation.md")
+    pr.add_argument("--dry-run", action="store_true", help="show what would be written")
 
-    i = sub.add_parser("inputs", help="classify inputs and build agent-readable derivatives")
-    i.add_argument("project", type=Path)
-    i.add_argument("--dry-run", action="store_true")
-    i.set_defaults(func=cmd_inputs)
+    i = add("inputs", "classify inputs and build agent-readable derivatives", cmd_inputs,
+            "classify files in <project>/inputs/, write inputs/manifest.yaml and convert DOCX/SVG\n"
+            "into inputs/derived/.")
+    i.add_argument("--dry-run", action="store_true", help="show what would be written")
 
-    s = sub.add_parser("status", help="show pipeline stage status")
-    s.add_argument("project", type=Path)
-    s.set_defaults(func=cmd_status)
+    add("status", "show pipeline stage status", cmd_status, "print the stages in <project>/status.yaml.")
 
     rc = sub.add_parser("running-costs", help="compare yearly heating costs for gas, heat pump and direct electric")
     need = rc.add_mutually_exclusive_group(required=True)
@@ -301,11 +456,13 @@ def build_parser() -> argparse.ArgumentParser:
     so.add_argument("--today", type=date.fromisoformat, default=date.today(), help="check as of this date (YYYY-MM-DD)")
     so.set_defaults(func=cmd_sources)
 
-    n = sub.add_parser("new", help="scaffold a project workspace (idempotent)")
-    n.add_argument("name")
-    n.add_argument("--projects-dir", type=Path, default=PROJECTS_DIR)
-    n.add_argument("--dry-run", action="store_true")
-    n.set_defaults(func=cmd_new)
+    n = add("new", "scaffold a project workspace (idempotent)", cmd_new,
+            "create projects/<name>/ from templates/project/. safe to re-run: existing files are kept\n"
+            "and only missing ones are added.", project=False)
+    n.add_argument("name", help="kebab-case project name, e.g. my-house")
+    n.add_argument("--projects-dir", type=Path, default=PROJECTS_DIR,
+                   help="where to create it (default: the repo's projects/)")
+    n.add_argument("--dry-run", action="store_true", help="show what would be created")
     return p
 
 
