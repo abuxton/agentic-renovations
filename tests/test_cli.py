@@ -67,3 +67,19 @@ def test_presentation_missing_plan_file(project, capsys):
 
 def test_valid_project_still_works(project, capsys):
     assert main(["validate", str(project)]) == 0
+
+
+def test_neighbour_project_via_dotdot_is_not_nested(project, capsys, monkeypatch):
+    neighbour = project.parent / "neighbour"
+    neighbour.mkdir()
+    (neighbour / "plan.yaml").write_text((project / "plan.yaml").read_text())
+    monkeypatch.chdir(project)
+    code, err = run(capsys, "validate", f"../{neighbour.name}")
+    assert code == 0, err
+
+
+def test_help_names_commands_without_a_project_folder(capsys):
+    with pytest.raises(SystemExit):
+        main(["-h"])
+    out = capsys.readouterr().out
+    assert "every command except `new`, `running-costs` and `sources` takes the project folder" in out

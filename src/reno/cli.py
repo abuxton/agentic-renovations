@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -46,7 +47,8 @@ def _is_project(path: Path) -> bool:
 
 def _enclosing_project(path: Path) -> Path | None:
     """The nearest parent of `path` that holds a status.yaml, if any (keeps symlinked paths)."""
-    for parent in path.absolute().parents:
+    # abspath collapses `..` without following symlinks, so ../other is not seen as inside the cwd.
+    for parent in Path(os.path.abspath(path)).parents:
         if (parent / "status.yaml").is_file():
             return parent
     return None
@@ -380,8 +382,11 @@ examples (run from the repo root):
   uv run reno model projects/my-house --preview     3D model + isometric preview
   uv run reno present projects/my-house             build presentation/ from design/presentation.yaml
   uv run reno status projects/my-house              show stage progress
+  uv run reno running-costs --gas-used 12000        compare yearly heating costs
+  uv run reno sources                               list guide facts that need re-checking
 
-every command except `new` takes the project folder, never a sub-folder or a file.
+every command except `new`, `running-costs` and `sources` takes the project folder,
+never a sub-folder or a file.
 run `uv run reno <command> -h` for a command's options. workflow: docs/workflow.md
 """
 
