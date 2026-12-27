@@ -56,6 +56,8 @@ claude                                # then: "Use the project-manager agent to 
 | `reno present <project>` | Presentation site: overview, option and phase pages with change-highlighted plans, timeline and costs ([docs](docs/presentation.md)) |
 | `reno status <project>` | Show pipeline stage status |
 
+`<project>` is always the project folder itself, the one holding `status.yaml` and `design/` (e.g. `projects/my-house`). It is never a sub-folder like `design/` or a file inside it. The path is relative to your current directory. A project folder symlinked into `projects/` works. Run `uv run reno` from the repo root, or use `uv run --project <repo> reno …` from elsewhere: `uv` resolves a symlink to its real location, outside the repo, and then cannot find `reno`. If you get the path wrong, the error says what was expected and gives the command to run. `uv run reno -h` and `uv run reno <command> -h` show examples and options.
+
 The 3D model is built from `plan.yaml`: walls are extruded with door and window openings cut out, floors are shaded by room type, windows are glazed, and walls whose load-bearing status is **unknown** are shown in rust so they stand out. Open the `.gltf` in Blender, Sweet Home 3D (via OBJ), macOS Reality Converter, or any web glTF viewer.
 
 Try it on the synthetic example:
