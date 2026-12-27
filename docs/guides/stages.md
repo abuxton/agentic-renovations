@@ -149,7 +149,7 @@ Published guides give these ranges. Your own programme comes from `estimate/phas
 | Party wall notice | 2 months for party walls, 1 month for boundary walls and excavation |
 | Bathroom refit | 2–4 weeks on site |
 | Kitchen replacement, same layout | A few weeks on site |
-| Loft conversion | 4–6 weeks (rooflight) to 8–12 weeks (dormer, hip-to-gable, mansard) |
+| Loft conversion | 4–6 weeks (rooflight) to 8–12 weeks (dormer, hip-to-gable, mansard). Which? is more optimistic: about 4 weeks for a rooflight loft and 8 for a mansard |
 | Single-storey extension | 3–6 months on site |
 | Whole-house renovation or extension | 3–12 months including design and planning, and often longer for large projects |
 

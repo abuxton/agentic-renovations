@@ -27,6 +27,8 @@ The core pipeline needs only Claude Code, git, Python 3.12 and uv. Everything el
 | Tool | Stage | Use | Required | Fallback | Status |
 |---|---|---|---|---|---|
 | `reno` CLI (this repo) | all | validate, areas, render, model, inputs, status | yes | — | adopted |
+| `reno running-costs` | energy choices | Compare heating running costs from dated price cap rates or your own | no | Installer's calculation | adopted |
+| `reno sources` | repo | Flag expired or unchecked facts in the guides | no | "Known dates" in `docs/guides/sources.md` | adopted |
 | Claude vision | intake, digitise, survey | Read plans, markups and photos | yes | — | adopted |
 | librsvg `rsvg-convert` | intake | SVG → PNG | no | macOS `qlmanage`, then labels only | adopted (optional) |
 | macOS `sips` | intake | HEIC → JPEG | no | ask user to export JPEG | adopted (optional) |

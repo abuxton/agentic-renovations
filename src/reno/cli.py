@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
+from reno import energy, facts
 from reno import plan as plan_mod
 from reno.ingest import ingest
 from reno import workspace
@@ -198,6 +200,50 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_running_costs(args: argparse.Namespace) -> int:
+    prices = energy.load_prices()
+    heat = args.heat if args.heat is not None else args.gas_used * energy.boiler_efficiency(prices)
+    rates = {"gas": args.gas, "electricity": args.electricity}
+    print(f"Heat needed: {heat:,.0f} kWh a year")
+    print(f"{'system':<52} {'p/kWh':>7} {'low £':>8} {'typical £':>10} {'high £':>8}")
+    for r in energy.running_costs(heat, prices, **rates):
+        print(f"{r.name:<52} {r.pence:>7.2f} {r.low:>8,.0f} {r.typical:>10,.0f} {r.high:>8,.0f}")
+    print(f"A heat pump matches a typical gas boiler at an efficiency of {energy.breakeven_efficiency(prices, **rates):.2f}")
+    print(f"Leaving gas altogether also saves its standing charge: "
+          f"£{prices['gas']['standing_pence_per_day'] * 365 / 100:,.0f} a year")
+    if None in rates.values():
+        log_info(f"Price cap rates for {prices['region']}, {prices['valid_from']} to {prices['valid_to']}: {prices['source']}")
+        if args.today < prices["valid_from"]:
+            print(f"⚠ these rates start on {prices['valid_from']}", file=sys.stderr)
+        elif args.today > prices["valid_to"]:
+            print("⚠ these rates have ended; update data/energy-prices.yaml or pass --gas and --electricity",
+                  file=sys.stderr)
+    log_info("Fuel only: excludes installation, servicing and standing charges. A guide, not a heat-loss survey.")
+    return 0
+
+
+def cmd_sources(args: argparse.Namespace) -> int:
+    results = facts.check_facts(facts.load_facts(), args.today, args.within)
+    shown = results if args.all else [r for r in results if r.state != "ok"]
+    for r in shown:
+        print(f"{r.state:<9} {r.detail:<24} {r.fact['fact']}")
+        print(f"{'':<9} used in {', '.join(r.fact['used_in'])}")
+        print(f"{'':<9} {r.fact['source']}")
+    due = sum(r.state != "ok" for r in results)
+    if due:
+        log_info(f"{due} of {len(results)} dated facts need checking")
+    else:
+        log_success(f"all {len(results)} dated facts are current")
+    return 1 if args.strict and any(r.state in ("expired", "stale") for r in results) else 0
+
+
+def positive(value: str) -> float:
+    number = float(value)
+    if not 0 < number < float("inf"):
+        raise argparse.ArgumentTypeError("must be more than 0")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="reno", description="Renovation project tooling")
     sub = p.add_subparsers(dest="command", required=True)
@@ -238,6 +284,22 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("status", help="show pipeline stage status")
     s.add_argument("project", type=Path)
     s.set_defaults(func=cmd_status)
+
+    rc = sub.add_parser("running-costs", help="compare yearly heating costs for gas, heat pump and direct electric")
+    need = rc.add_mutually_exclusive_group(required=True)
+    need.add_argument("--heat", type=positive, metavar="KWH", help="useful heat needed a year, from an EPC or heat-loss survey")
+    need.add_argument("--gas-used", type=positive, metavar="KWH", help="gas used a year, from your bills")
+    rc.add_argument("--gas", type=positive, metavar="PENCE", help="your gas rate per kWh (default: price cap)")
+    rc.add_argument("--electricity", type=positive, metavar="PENCE", help="your electricity rate per kWh (default: price cap)")
+    rc.add_argument("--today", type=date.fromisoformat, default=date.today(), help=argparse.SUPPRESS)
+    rc.set_defaults(func=cmd_running_costs)
+
+    so = sub.add_parser("sources", help="list guide facts that have expired, end soon or need re-checking")
+    so.add_argument("--within", type=int, default=90, metavar="DAYS", help="warn this many days before a fact ends (default 90)")
+    so.add_argument("--all", action="store_true", help="also list facts that are current")
+    so.add_argument("--strict", action="store_true", help="exit 1 if anything has expired or is stale")
+    so.add_argument("--today", type=date.fromisoformat, default=date.today(), help="check as of this date (YYYY-MM-DD)")
+    so.set_defaults(func=cmd_sources)
 
     n = sub.add_parser("new", help="scaffold a project workspace (idempotent)")
     n.add_argument("name")

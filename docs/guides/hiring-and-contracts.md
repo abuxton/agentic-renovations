@@ -20,6 +20,8 @@
 4. List every exclusion and provisional sum, and put them back in when comparing.
 5. Question a very low price. It usually means something is missing.
 
+For kitchens, windows, heating and solar, use [05b-specialist-quotes.md](../../templates/project/delivery/05b-specialist-quotes.md).
+
 A quote is a price the trader should normally stick to. An estimate is only a guess.
 
 ## Checking a builder

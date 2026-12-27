@@ -7,7 +7,7 @@ For each room: what to decide before first fix, what to specify, the rules that 
 **Decide before first fix**
 - Furniture layout, drawn to scale, because sockets, switches and radiators follow it.
 - Sockets, data, TV, switches (height and which light they control), dimming, and spare capacity.
-- Heating output from a heat-loss calculation, not a guess.
+- Heating output from a heat-loss calculation, not a guess. Settle [underfloor heating](energy-and-heating.md#underfloor-heating) before floor levels.
 - Finished floor level and how it meets the next room.
 - Weight on walls: TVs, cupboards, radiators, basins, grab rails. Add timber or ply behind the board.
 
@@ -54,7 +54,7 @@ Test the shower for 15 minutes and look at the ceiling below before you sign off
 ## Living and dining rooms
 
 - **Decide:** screen wall, fireplace use, lighting layers, floor boxes, acoustic treatment in open plan.
-- **Rules:** a new stove or fireplace needs a registered installer or building control, a suitable flue and a carbon monoxide alarm. Smoke control areas limit the fuel and appliance.
+- **Rules:** (more in [stoves and fires](energy-and-heating.md#stoves-and-fires)) a new stove or fireplace needs a registered installer or building control, a suitable flue and a carbon monoxide alarm. Smoke control areas limit the fuel and appliance.
 - **Snags:** visible plaster joints beside large windows, floors not acclimatised, smoky fireplace, cables on show.
 
 ## Bedrooms and nurseries

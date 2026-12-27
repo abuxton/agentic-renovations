@@ -1,0 +1,28 @@
+# Average direct debit rates under Ofgem's energy price cap, Great Britain only.
+# Replace every quarter, or pass your own rates: uv run reno running-costs --help
+region: Great Britain (average of regions)
+valid_from: 2027-01-01
+valid_to: 2027-03-31
+checked: 2026-12-26
+source: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027
+vat: electricity has no VAT until 31 March 2027; gas includes 5%
+electricity: {unit_pence: 32.69, standing_pence_per_day: 54.77}
+gas: {unit_pence: 10.96, standing_pence_per_day: 29.65}
+
+# Useful heat out per unit of energy in. Low and high are the less and more favourable cases.
+systems:
+  - id: gas-boiler
+    name: Gas boiler
+    fuel: gas
+    efficiency: {low: 0.80, typical: 0.85, high: 0.92}
+    basis: 85% in real homes (Carbon Brief). 92% is the label minimum for new gas boilers in England. 80% is our cautious assumption.
+  - id: heat-pump
+    name: Air source heat pump
+    fuel: electricity
+    efficiency: {low: 2.5, typical: 3.0, high: 3.9}
+    basis: 2.5 is the low end Which? gives, 3.0 is Nesta's assumption, 3.9 is the Heat Pump Monitor average (Carbon Brief).
+  - id: direct-electric
+    name: Direct electric (panel heaters, electric underfloor)
+    fuel: electricity
+    efficiency: {low: 1.0, typical: 1.0, high: 1.0}
+    basis: All the electricity used becomes heat. Night-rate storage heaters need their own tariff, so pass --electricity.

@@ -48,7 +48,7 @@ The pipeline ends with a design package. Approvals, pricing, building work and h
 |---|---|---|---|---|
 | discovery and approvals | project-manager | brief, survey, layouts | `01-discovery.md`, `02-approvals.md` | consents granted or dated |
 | specification | renovation-specialist | option, schedule, survey, estimate | `04-specification.md` | a builder could price it without guessing |
-| quotes and contract | project-manager | specification, estimate | `03-cost-tracker.csv`, `05-quotes.md`, `06-contract-and-pre-start.md` | user signs contract |
+| quotes and contract | project-manager | specification, estimate | `03-cost-tracker.csv`, `05-quotes.md`, `05b-specialist-quotes.md`, `06-contract-and-pre-start.md` | user signs contract |
 | on site | project-manager | phasing, contract | `07-site-log.md`, `08-variations.md`, `09-inspections-and-sign-offs.md` | hold points passed |
 | snagging and handover | project-manager | sign-offs | `10-snag-list.md`, `11-handover.md` | snags closed, certificates received |
 
