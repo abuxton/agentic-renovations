@@ -16,37 +16,302 @@ vat_pct:
   why: "Standard rate for work on an existing home."
   url: https://www.gov.uk/guidance/buildings-and-construction-vat-notice-708
 
+# Shops used by several lines below. `<<: *name` on a source copies these fields in.
+suppliers:
+  - &wickes
+    name: Wickes, Ohio Navy shaker
+    url: https://www2.wickes.co.uk/Products/Kitchens/Wickes-Lifestyle-Kitchens/Ohio-Navy/c/1086002
+    accessed: 2026-12-27
+    vat: unstated
+  - &toolstation
+    name: Toolstation, Kitchen Kit flat-pack shaker
+    url: https://www.toolstation.com/kitchen-kit-flatpack-shaker-kitchen-cabinet-base-3-drawer-unit-ultra-matt-white/p19342
+    accessed: 2026-12-27
+    vat: inclusive
+  - &kitchenbuildr
+    name: KitchenBuildr, matt white
+    url: https://www.kitchenbuildr.co.uk/collections/tall-units
+    accessed: 2026-12-27
+    vat: unstated
+  - &madison
+    name: Kitchen Warehouse, Madison painted solid wood
+    url: https://kitchenwarehouseltd.com/complete-kitchen-units/painted-solid-wood/madison-painted-kitchen-units/madison-fir-green-units
+    accessed: 2026-12-27
+    vat: inclusive
+  - &handmade
+    name: paintedkitchen.co.uk, handmade shaker
+    url: https://paintedkitchen.co.uk/collections/shaker-style-kitchens
+    accessed: 2026-12-27
+    vat: inclusive
+  - &worktops
+    name: less.co.uk, worktops supplied and fitted
+    url: https://less.co.uk/home-improvements/kitchens/worktop-cost
+    accessed: 2026-12-27
+    published: 2026-12-10
+    vat: unstated
+
 works:
-  - id: kitchen-units
+  - id: larder-600
     trade: Kitchen
-    item: New kitchen, same position
-    covers: "taking out the old kitchen, units, worktops and fitting. Check appliances, which the low source doesn't list"
+    item: Larder, 600 wide
+    qty: kitchen.larder-600
+    unit: nr
     sources:
-      - name: BestBuilders, medium kitchen (8–12 units), budget finish
-        url: https://www.bestbuilders.co.uk/costs/kitchen-renovation-cost-uk
+      - { <<: *kitchenbuildr, prices: { low: 431.37 }, note: "2,150 mm high, white slab doors." }
+      - { <<: *madison, prices: { medium: 590.80 }, note: "2,150 mm high." }
+      - { <<: *handmade, prices: { high: 1042 }, note: "Sale price, was £1,200. Shown as sold out." }
+
+  - id: drawers-800
+    trade: Kitchen
+    item: Three-drawer unit, 800 wide
+    qty: kitchen.drawers-800
+    unit: nr
+    sources:
+      - { <<: *toolstation, prices: { low: 235.34 }, note: "White shaker fronts." }
+      - { <<: *madison, prices: { medium: 534.54 } }
+      - { <<: *handmade, prices: { high: 768 } }
+
+  - id: sink-800
+    trade: Kitchen
+    item: Sink unit, 800 wide
+    qty: kitchen.sink-800
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 150 }, note: "Standard base unit." }
+      - { <<: *madison, prices: { medium: 321.26 }, note: "Standard base unit." }
+      - { <<: *handmade, prices: { high: 451 }, note: "Standard base unit." }
+
+  - id: base-500
+    trade: Kitchen
+    item: Base unit, 500 wide
+    qty: kitchen.base-500
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 99 } }
+      - { <<: *madison, prices: { medium: 204.16 } }
+      - { <<: *handmade, prices: { high: 316 } }
+
+  - id: base-600
+    trade: Kitchen
+    item: Base unit, 600 wide
+    qty: kitchen.base-600
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 114 } }
+      - { <<: *madison, prices: { medium: 227.57 } }
+      - { <<: *handmade, prices: { high: 352 } }
+
+  - id: base-1000
+    trade: Kitchen
+    item: Base unit, 1000 wide
+    qty: kitchen.base-1000
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 160 } }
+      - { <<: *madison, prices: { medium: 336.30 } }
+      - { <<: *handmade, prices: { high: 529 } }
+
+  - id: oven-600
+    trade: Kitchen
+    item: Housing for a built-under oven
+    qty: kitchen.oven-600
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 81 } }
+      - { <<: *madison, prices: { medium: 140.60 } }
+      - { <<: *handmade, prices: { high: 245 }, note: "680 wide outside, so it needs 80 mm more than the layout allows." }
+
+  - id: dishwasher-600
+    trade: Kitchen
+    item: Door for a built-in dishwasher
+    qty: kitchen.dishwasher-600
+    unit: nr
+    sources:
+      - { <<: *madison, prices: { low: 108.56, medium: 108.56 }, note: "The cheaper ranges list no price for this door, so it stands for low too." }
+      - { <<: *handmade, prices: { high: 110 } }
+
+  - id: wall-800
+    trade: Kitchen
+    item: Wall unit, 800 wide
+    qty: kitchen.wall-800
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 139 } }
+      - { <<: *madison, prices: { medium: 296.28 } }
+      - { <<: *handmade, prices: { high: 381 } }
+
+  - id: wall-600
+    trade: Kitchen
+    item: Wall unit, 600 wide
+    qty: kitchen.wall-600
+    unit: nr
+    sources:
+      - { <<: *wickes, prices: { low: 104 } }
+      - { <<: *madison, prices: { medium: 217.97 } }
+      - { <<: *handmade, prices: { high: 294 } }
+
+  - id: tall-end-panel
+    trade: Kitchen
+    item: Tall end panel
+    qty: 1
+    unit: nr
+    qty_from: the larder's open side, counted from the layout
+    sources:
+      - { <<: *wickes, prices: { low: 82 } }
+      - { <<: *madison, prices: { medium: 197.04, high: 197.04 }, note: "No tall panel price found in the handmade range." }
+
+  - id: base-end-panel
+    trade: Kitchen
+    item: Base end panel
+    qty: 1
+    unit: nr
+    qty_from: the open end of the utility-side run, counted from the layout
+    sources:
+      - { <<: *wickes, prices: { low: 59 } }
+      - { <<: *madison, prices: { medium: 78.83 } }
+      - { <<: *handmade, prices: { high: 130 }, note: "Panelled to match the doors. A plain one starts at £36." }
+
+  - id: wall-end-panel
+    trade: Kitchen
+    item: Wall unit end panel
+    qty: 3
+    unit: nr
+    qty_from: open ends of the wall units, counted from the layout
+    sources:
+      - { <<: *wickes, prices: { low: 44 } }
+      - { <<: *madison, prices: { medium: 48.16, high: 48.16 }, note: "The handmade range starts lower, at £18 for a plain panel." }
+
+  - id: plinth
+    trade: Kitchen
+    item: Plinth
+    qty: kitchen.plinth-lengths
+    unit: length
+    sources:
+      - { <<: *wickes, prices: { low: 34 }, note: "2.6 m length." }
+      - { <<: *madison, prices: { medium: 72.63 }, note: "2.8 m length." }
+      - { <<: *handmade, prices: { high: 83 }, note: "Length not stated." }
+
+  - id: handles
+    trade: Kitchen
+    item: Handles
+    qty: kitchen.fronts
+    unit: nr
+    covers: one handle for each door and drawer front
+    sources:
+      - { <<: *wickes, prices: { low: 9 }, factor: 0.5, factor_why: sold in pairs }
+      - { <<: *handmade, prices: { medium: 5, high: 5 }, note: "Starting price. The medium units come with plain bar handles, so this pays for nicer ones." }
+
+  - id: unit-delivery
+    trade: Kitchen
+    item: Delivery of the units
+    covers: delivery to the house
+    sources:
+      - { <<: *madison, prices: { low: 0, medium: 0 }, note: "Free over £2,500, which this kitchen reaches. The low units come from three shops, and two may charge." }
+      - { <<: *handmade, prices: { high: 600 }, note: "£500–£600 for a full kitchen." }
+
+  - id: painting-units
+    trade: Kitchen
+    item: Paint the units
+    qty: kitchen.fronts
+    unit: front
+    covers: painting handmade units, which arrive with primer only
+    sources:
+      - { <<: *madison, prices: { low: 0, medium: 0 }, note: "These arrive painted, as the low ones arrive finished." }
+      - name: Checkatrade, painting kitchen doors
+        url: https://www.checkatrade.com/blog/cost-guides/spray-paint-kitchen-cabinets-cost
         accessed: 2026-12-27
-        vat: inclusive
-        prices: { low: 5750 }
-        note: Bottom of £5,750–£8,250. Already holds a contingency allowance, so ours is on top.
-      - name: Victorian Plumbing, typical all-in kitchen
-        url: https://www.victorianplumbing.co.uk/bathroom-ideas-and-inspiration/how-much-does-a-newly-fitted-kitchen-cost
-        accessed: 2026-12-27
-        published: 2026-01-20
+        published: 2026-10-01
         vat: unstated
-        prices: { medium: 11000 }
-        note: Top of the £10,000–£11,000 the page calls typical for 2026.
-      - name: Victorian Plumbing, top of mid-range
-        url: https://www.victorianplumbing.co.uk/bathroom-ideas-and-inspiration/how-much-does-a-newly-fitted-kitchen-cost
+        prices: { high: 80 }
+        note: Starting price for each door or drawer front. A larder front starts at £100.
+
+  - id: fit-units
+    trade: Kitchen
+    item: Fit the units
+    qty: kitchen.units
+    unit: unit
+    covers: labour for two fitters. Check that a quote includes panels, plinth and handles
+    medium: midpoint
+    sources:
+      - name: less.co.uk, kitchen fitting labour
+        url: https://less.co.uk/home-improvements/kitchens/cost
         accessed: 2026-12-27
-        published: 2026-01-20
+        published: 2026-12-25
         vat: unstated
-        prices: { high: 25000 }
-        note: Mid-range is £12,000–£25,000. Bespoke kitchens cost more.
-      - name: BestBuilders, medium kitchen, standard finish
-        url: https://www.bestbuilders.co.uk/costs/kitchen-renovation-cost-uk
+        prices: { low: 85, high: 150 }
+
+  - id: worktop
+    trade: Kitchen
+    item: Worktop
+    qty: kitchen.worktop-m
+    unit: m
+    covers: worktop, supplied and fitted
+    sources:
+      - { <<: *worktops, prices: { low: 65 }, note: "Laminate, bottom of £65–£115." }
+      - { <<: *worktops, prices: { medium: 200 }, note: "Solid wood, top of £120–£200." }
+      - { <<: *worktops, prices: { high: 550 }, note: "Quartz or granite, top of £300–£550." }
+
+  - id: worktop-cutouts
+    trade: Kitchen
+    item: Cut the worktop for the sink and hob
+    qty: kitchen.cutouts
+    unit: nr
+    medium: midpoint
+    sources:
+      - { <<: *worktops, prices: { low: 25, high: 40 }, note: "Laminate. Stone prices usually include one sink and one hob, but an undermount sink is £300–£450." }
+
+  - id: sink-and-tap
+    trade: Kitchen
+    item: Sink and tap
+    covers: the sink and tap only. Fitting is in the plumbing line
+    sources:
+      - name: Checkatrade, sink and tap materials
+        url: https://www.checkatrade.com/blog/cost-guides/cost-install-kitchen-sink-and-taps/
         accessed: 2026-12-27
-        vat: inclusive
-        figure: £7,650–£11,000
+        published: 2024-09-11
+        vat: exclusive
+        prices: { low: 120, medium: 460, high: 800 }
+        note: Last updated in 2024, so expect to pay a little more.
+
+  - id: kitchen-plumbing
+    trade: Kitchen
+    item: Plumbing for the sink and dishwasher
+    covers: pipework with the sink in the same place. Moving it costs more. Gas is separate
+    medium: midpoint
+    sources:
+      - name: less.co.uk, first-fix plumbing for a kitchen
+        url: https://less.co.uk/home-improvements/kitchens/cost
+        accessed: 2026-12-27
+        published: 2026-12-25
+        vat: unstated
+        prices: { low: 300, high: 600 }
+
+  - id: appliances
+    trade: Kitchen
+    item: Appliances
+    unit: set
+    covers: oven, hob, extractor, dishwasher and fridge-freezer. Reusing yours saves this
+    medium: midpoint
+    sources:
+      - name: less.co.uk, full set of integrated appliances
+        url: https://less.co.uk/home-improvements/kitchens/cost
+        accessed: 2026-12-27
+        published: 2026-12-25
+        vat: unstated
+        prices: { low: 2000, high: 6000 }
+
+  - id: old-kitchen-out
+    trade: Kitchen
+    item: Take out the old kitchen
+    covers: labour. The skip is a separate line
+    medium: midpoint
+    sources:
+      - name: less.co.uk, removing the old kitchen
+        url: https://less.co.uk/home-improvements/kitchens/cost
+        accessed: 2026-12-27
+        published: 2026-12-25
+        vat: unstated
+        prices: { low: 150, high: 450 }
 
   - id: utility-wall
     trade: Structure
