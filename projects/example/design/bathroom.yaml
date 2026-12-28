@@ -1,0 +1,16 @@
+# Synthetic downstairs WC, laid out on ../plan.yaml. Sizes in mm, left to right as you face each wall.
+# Check it: uv run reno bathroom projects/example   Format: docs/bathrooms.md
+title: Example downstairs WC
+plan: ../plan.yaml
+room: wc
+runs:
+  - id: back-wall
+    wall: wc-utility
+    fittings:
+      - { kind: gap, width: 700 }
+      - { kind: wc }
+  - id: basin-wall
+    wall: kitchen-side
+    fittings:
+      - { kind: gap, width: 150 }
+      - { kind: basin, width: 450, depth: 320, name: Small basin }

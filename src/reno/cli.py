@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from datetime import date
@@ -11,7 +12,7 @@ from pathlib import Path
 import yaml
 
 from reno import costs as costs_mod
-from reno import costs_report, energy, external, facts, kitchen, kitchenbuilder, walls
+from reno import bathroom, costs_report, energy, external, facts, floorcery, kitchen, kitchenbuilder, walls
 from reno import plan as plan_mod
 from reno.ingest import ingest
 from reno import workspace
@@ -405,6 +406,50 @@ def cmd_kitchen(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bathroom(args: argparse.Namespace) -> int:
+    if not check_project(args.project, args.command):
+        return 1
+    path = args.project / (args.layout or bathroom.LAYOUT_FILE)
+    if not path.is_file():
+        log_error(f"no bathroom layout: {path} does not exist")
+        log_hint("list the fittings on each wall in it; format: docs/bathrooms.md")
+        log_hint("for a worked example: uv run reno bathroom projects/example")
+        return 1
+    try:
+        layout = bathroom.load_layout(path)
+        problems = bathroom.check(layout)
+        for problem in problems:
+            print(f"⚠ {problem}", file=sys.stderr)
+        if not problems:
+            log_success(f"{layout.title}: the fittings fit the walls and clear the doors and windows")
+        if not (args.save or args.draw):
+            return 0
+        out = args.out or path.with_name(f"{path.stem}-floorcery.json")
+        tool, app = floorcery.TOOL, floorcery.app_folder()
+        if args.dry_run:
+            log_info(f"[DRY-RUN] Would write {out}")
+            if args.draw and not app.is_dir():
+                log_info(f"[DRY-RUN] Would download {tool.repo} and its npm packages to {app.parent}")
+            if args.draw:
+                log_info(f"[DRY-RUN] Would start {tool.name} at http://localhost:{floorcery.PORT}")
+            return 0
+        if args.draw:
+            floorcery.check_node()
+        out.write_text(json.dumps(bathroom.to_floorcery(layout), indent=1) + "\n", encoding="utf-8")
+        log_success(f"wrote {out}")
+        if not args.draw:
+            return 0
+        if not app.is_dir():
+            log_info(f"downloading {tool.name} from {tool.repo}, with its npm packages (first time only)")
+        app = floorcery.install()
+    except (walls.LayoutError, external.ExternalToolError, OSError) as exc:
+        log_error(str(exc))
+        return 1
+    log_info(f"open http://localhost:{floorcery.PORT}, choose File > Import plan, and pick {out.resolve()}")
+    log_info("then press T for 3D and click the room's name to zoom in. Press Ctrl+C here to stop")
+    return floorcery.serve(app)
+
+
 def _load_costs(project: Path, command: str) -> costs_mod.Costs | None:
     if not check_project(project, command):
         return None
@@ -646,6 +691,15 @@ def build_parser() -> argparse.ArgumentParser:
     ki.add_argument("--kitchenbuilder", type=Path, metavar="FOLDER", help="with --draw, use your own copy of "
                     "KitchenBuilder instead of downloading the version we checked")
     ki.add_argument("--dry-run", action="store_true", help="with --draw, show what would be downloaded and written")
+
+    ba = add("bathroom", "check a bathroom layout and optionally open it in a 3D planner", cmd_bathroom,
+             "check <project>/design/bathroom.yaml against the plan.\n"
+             "--draw downloads Floorcery from its own repository the first time. format: docs/bathrooms.md")
+    ba.add_argument("--layout", type=Path, help="another layout, relative to the project (default: design/bathroom.yaml)")
+    ba.add_argument("--save", action="store_true", help="write a Floorcery project file next to the layout, without starting it")
+    ba.add_argument("--draw", action="store_true", help="write the file and start Floorcery to open it in")
+    ba.add_argument("--out", type=Path, help="with --save or --draw, where to write the file")
+    ba.add_argument("--dry-run", action="store_true", help="show what would be written, downloaded and started")
 
     ov = add("override", "replace a sourced price with one from a vendor you found", cmd_override,
              "record your own price for a cost line in <project>/estimate/overrides.yaml and show what it changes.\n"
