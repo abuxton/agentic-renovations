@@ -25,3 +25,7 @@ projects/example/presentation/
 # 3D pages contain KitchenBuilder's code and textures, which have no licence. Never commit them.
 *-3d.html
 projects/example/design/*-floorcery.json
+
+# Stand-alone build output (make build)
+build/
+dist/

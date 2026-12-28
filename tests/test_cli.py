@@ -38,10 +38,43 @@ def test_missing_folder_explains_where_it_looked(tmp_path, capsys):
     assert "project folder not found" in err and "looked in" in err
 
 
-def test_bare_name_suggests_projects_dir(capsys, monkeypatch, tmp_path):
+def test_bare_name_found_in_projects_dir_from_anywhere(capsys, monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     code, err = run(capsys, "validate", "example")
-    assert code == 1 and "did you mean" in err and "projects/example" in err
+    assert code == 0, err
+
+
+def test_bare_name_found_in_path(project, capsys, monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    code, err = run(capsys, "validate", "house", "--path", project.parent)
+    assert code == 0, err
+
+
+def test_dot_is_still_the_current_folder(project, capsys, monkeypatch):
+    monkeypatch.chdir(project)
+    code, err = run(capsys, "validate", ".")
+    assert code == 0, err
+
+
+def test_unknown_name_points_to_list(capsys, tmp_path):
+    code, err = run(capsys, "validate", "nope", "--path", tmp_path)
+    assert code == 1 and "no project 'nope'" in err and "reno list" in err and "RENO_PROJECTS" in err
+
+
+def test_reno_projects_env_sets_default(tmp_path, monkeypatch):
+    import importlib
+    import reno.paths
+    monkeypatch.setenv("RENO_PROJECTS", str(tmp_path))
+    assert importlib.reload(reno.paths).PROJECTS_DIR == tmp_path
+    monkeypatch.delenv("RENO_PROJECTS")
+    importlib.reload(reno.paths)
+
+
+def test_new_takes_path(capsys, tmp_path):
+    assert main(["new", "my-house", "--path", str(tmp_path)]) == 0
+    assert (tmp_path / "my-house" / "status.yaml").is_file()
+    code, err = run(capsys, "status", "my-house", "--path", tmp_path)
+    assert code == 0, err
 
 
 def test_unknown_option_lists_available(project, capsys):
@@ -82,4 +115,19 @@ def test_help_names_commands_without_a_project_folder(capsys):
     with pytest.raises(SystemExit):
         main(["-h"])
     out = capsys.readouterr().out
-    assert "every command except `new`, `running-costs` and `sources` takes the project folder" in out
+    assert "except `running-costs` and `sources` takes --path DIR" in out
+    assert "never a sub-folder or a file" in out
+
+
+def test_help_lists_every_command_in_order(capsys):
+    from reno.cli import build_parser
+    sub = next(a for a in build_parser()._actions if a.dest == "command")
+    names = list(sub.choices)
+    with pytest.raises(SystemExit):
+        main(["-h"])
+    out = capsys.readouterr().out
+    listed = [line.split()[0] for line in out.split("positional arguments:")[1].split("options:")[0].splitlines()
+              if line.startswith("    ") and not line.startswith("     ")]
+    assert listed == sorted(names)
+    examples = [line.split()[3] for line in out.split("examples")[1].splitlines() if line.startswith("  uv run reno ")]
+    assert set(examples) == set(names) and examples == sorted(examples)
