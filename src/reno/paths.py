@@ -12,6 +12,9 @@ TEMPLATE_DIR = REPO_ROOT / "templates" / "project"
 # frozen build (its bundle is temporary).
 PROJECTS_DIR = (Path(os.environ["RENO_PROJECTS"]).expanduser() if os.environ.get("RENO_PROJECTS")
                 else Path("projects") if FROZEN else REPO_ROOT / "projects")
+# The household's own standards, for every project. They are private, so a frozen build never bundles them:
+# it reads the sources/ folder beside the projects folder.
+SHARED_STANDARDS_DIR = (PROJECTS_DIR.parent if FROZEN else REPO_ROOT) / "sources" / "design-docs"
 ENERGY_PRICES_PATH = REPO_ROOT / "data" / "energy-prices.yaml"
 DATED_FACTS_PATH = REPO_ROOT / "data" / "dated-facts.yaml"
 

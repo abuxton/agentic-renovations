@@ -1,0 +1,27 @@
+# The example kitchen again, laid out to follow ../inputs/standards/kitchen.md. Compare with kitchen.yaml.
+# Check it: uv run reno kitchen projects/example --layout design/kitchen-standards.yaml   Results: standards-check.md
+title: Example terrace kitchen, to the household's standards
+plan: ../plan.yaml
+rooms: [kitchen]
+runs:
+  - id: party-wall
+    wall: party-right
+    units:
+      - { kind: larder, width: 600, name: Larder }
+      - { kind: larder, width: 600, name: Raised oven tower }   # K-01. Drawn as a larder: reno has no oven tower yet
+      - { kind: sink, width: 800 }
+      - { kind: dishwasher, width: 600 }
+      - { kind: base, width: 500, name: Pull-out bins }         # K-04
+      - { kind: base, width: 800, name: Pan drawers, drawers: 3, hob: true }
+      - { kind: base, width: 600, name: Drawers, drawers: 3 }   # K-02
+    wall_units:
+      - { kind: gap, width: 2000 }
+      - { kind: wall, width: 800 }
+      - { kind: gap, width: 1100 }                              # sits above the hob: room for the extractor
+      - { kind: wall, width: 600 }
+  - id: utility-side
+    wall: kitchen-side
+    units:
+      - { kind: gap, width: 2300 }
+      - { kind: fridge, width: 600 }
+      - { kind: base, width: 1000, name: Drawers, drawers: 3 }  # K-02

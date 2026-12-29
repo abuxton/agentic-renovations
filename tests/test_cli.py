@@ -131,3 +131,19 @@ def test_help_lists_every_command_in_order(capsys):
     assert listed == sorted(names)
     examples = [line.split()[3] for line in out.split("examples")[1].splitlines() if line.startswith("  uv run reno ")]
     assert set(examples) == set(names) and examples == sorted(examples)
+
+
+def test_stand_alone_build_reads_standards_beside_the_projects_folder(tmp_path, monkeypatch):
+    import importlib
+    import sys
+
+    import reno.paths
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "bundle"), raising=False)
+    monkeypatch.setenv("RENO_PROJECTS", str(tmp_path / "repo" / "projects"))
+    try:
+        assert importlib.reload(reno.paths).SHARED_STANDARDS_DIR == tmp_path / "repo" / "sources" / "design-docs"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(reno.paths)
