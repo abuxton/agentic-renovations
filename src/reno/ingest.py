@@ -20,7 +20,9 @@ import yaml
 PLAN_EXT = {".jpg", ".jpeg", ".png", ".gif", ".svg"}
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".gif", ".heic"}
 TEXT_EXT = {".txt", ".md", ".docx"}
-FOLDER_ROLE = {"plans": "plan", "photos": "photo", "notes": "description", "changes": "change-request"}
+FOLDER_ROLE = {"plans": "plan", "photos": "photo", "notes": "description", "changes": "change-request",
+               "standards": "design-standards"}
+STANDARDS_RE = re.compile(r"\bstandards\b", re.I)
 MARKUP_RE = re.compile(r"markup|marked|annotat|changes?|proposal|sketch-over", re.I)
 CHANGE_RE = re.compile(r"change|update|amend|proposal|wish|idea|brief-change", re.I)
 SKIP = {"manifest.yaml", "index.yaml", ".gitkeep", ".DS_Store"}
@@ -57,10 +59,12 @@ def classify(rel: Path) -> str | None:
         return "plan-markup" if MARKUP_RE.search(rel.stem) else "plan"
     if role == "photo":
         return "photo" if ext in PHOTO_EXT else None
-    if role in ("description", "change-request"):
+    if role in ("description", "change-request", "design-standards"):
         return role if ext in TEXT_EXT else None
     # Loose files: fall back to extension and name.
     if ext in TEXT_EXT:
+        if STANDARDS_RE.search(rel.stem):
+            return "design-standards"
         return "change-request" if CHANGE_RE.search(rel.stem) else "description"
     if ext in PLAN_EXT | PHOTO_EXT:
         if re.search(r"plan|floor|layout", rel.stem, re.I):
@@ -129,7 +133,15 @@ def heic_to_jpeg(src: Path, dest: Path) -> bool:
     )
 
 
-def ingest(project: Path, dry_run: bool = False) -> IngestResult:
+def shared_standards(folder: Path) -> list[Path]:
+    """Standards for every project, from sources/design-docs/. The README there is ours, not a standard."""
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.suffix.lower() in (".md", ".txt") and p.stem.lower() != "readme")
+
+
+def ingest(project: Path, dry_run: bool = False, shared: Path | None = None) -> IngestResult:
+    """Classify the project's inputs. `shared` is the folder of standards that apply to every project."""
     inputs = project / "inputs"
     derived_dir = inputs / "derived"
     manifest_path = inputs / "manifest.yaml"
@@ -188,7 +200,16 @@ def ingest(project: Path, dry_run: bool = False) -> IngestResult:
         result.entries.append(entry)
         result.derived += entry["derived"]
 
+    for path in shared_standards(shared) if shared else []:
+        key = f"{shared.parent.name}/{shared.name}/{path.name}"  # relative to the repository, not to inputs/
+        seen.add(key)
+        entry = {"file": key, "role": "design-standards", "shared": True, "derived": []}
+        entry.update({k: v for k, v in previous.get(key, {}).items() if k not in ("derived", "status")})
+        result.entries.append({**entry, "status": "present"})
+
     for key, old in previous.items():
+        if key not in seen and old.get("shared"):
+            continue  # removed from the shared folder: nothing is missing from this project
         if key not in seen:
             result.missing.append(key)
             result.entries.append({**old, "status": "missing"})

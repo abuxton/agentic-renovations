@@ -16,7 +16,7 @@ from reno import bathroom, costs_report, energy, external, facts, floorcery, kit
 from reno import plan as plan_mod
 from reno.ingest import ingest
 from reno import workspace
-from reno.paths import PROJECTS_DIR
+from reno.paths import PROJECTS_DIR, SHARED_STANDARDS_DIR
 from reno.model3d import build_mesh, to_gltf, to_isometric_svg, to_obj
 from reno.render import render_svg
 from reno.review import build_review
@@ -220,12 +220,12 @@ def cmd_inputs(args: argparse.Namespace) -> int:
         log_hint(f"re-run `uv run reno new {args.project.name}` to add missing template folders, "
                  "then put plans, photos and notes in inputs/")
         return 1
-    result = ingest(args.project, dry_run=args.dry_run)
+    result = ingest(args.project, dry_run=args.dry_run, shared=SHARED_STANDARDS_DIR)
     prefix = "[DRY-RUN] " if args.dry_run else ""
     for e in result.entries:
         if e["status"] == "present":
             extra = f"  → {', '.join(e['derived'])}" if e["derived"] else ""
-            log_info(f"{prefix}{e['role']:<15} {e['file']}{extra}")
+            log_info(f"{prefix}{e['role']:<17} {e['file']}{extra}")
     for key in result.missing:
         print(f"⚠ missing (listed in manifest, not on disk): {key}", file=sys.stderr)
     for key, hint in result.unsupported:

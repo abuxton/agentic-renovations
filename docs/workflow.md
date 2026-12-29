@@ -40,6 +40,8 @@ flowchart TD
 
 State lives in `status.yaml`; decisions in `decisions.md`; requested changes in `changes.md`. Hand-offs are files, never chat-only context.
 
+**Design standards** (optional) are the household's own rules, in `sources/design-docs/` for every project or `inputs/standards/` for one. When there are any, the architect and interior designer follow them, and the project manager checks each layout and the concept against them in `design/standards-check.md`. See [standards.md](standards.md).
+
 ## After the package
 
 The pipeline ends with a design package. Approvals, pricing, building work and handover are run by the household and its professionals, using the templates in `delivery/` and the [UK renovation guides](guides/README.md). The project manager agent helps fill them in and keeps them consistent with `decisions.md`, `changes.md` and `estimate/`.

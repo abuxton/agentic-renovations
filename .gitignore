@@ -25,3 +25,6 @@ projects/example/presentation/
 # 3D pages contain KitchenBuilder's code and textures, which have no licence. Never commit them.
 *-3d.html
 projects/example/design/*-floorcery.json
+# A household's own design standards are private. Only the folder's README is tracked.
+sources/design-docs/*
+!sources/design-docs/README.md
