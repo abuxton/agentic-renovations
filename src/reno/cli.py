@@ -15,8 +15,8 @@ from reno import costs as costs_mod
 from reno import bathroom, costs_report, energy, external, facts, floorcery, kitchen, kitchenbuilder, walls
 from reno import plan as plan_mod
 from reno.ingest import ingest
-from reno import workspace
-from reno.paths import PROJECTS_DIR, SHARED_STANDARDS_DIR
+from reno import projects, workspace
+from reno.paths import PROJECTS_DIR, RUN, SHARED_STANDARDS_DIR
 from reno.model3d import build_mesh, to_gltf, to_isometric_svg, to_obj
 from reno.render import render_svg
 from reno.review import build_review
@@ -39,12 +39,8 @@ def log_hint(msg: str) -> None:
     print(f"  → {msg}", file=sys.stderr)
 
 
-# Files or folders whose presence marks a directory as a project workspace.
-PROJECT_MARKERS = ("status.yaml", "brief.md", "plan.yaml", "inputs", "design")
-
-
-def _is_project(path: Path) -> bool:
-    return path.is_dir() and any((path / m).exists() for m in PROJECT_MARKERS)
+PROJECT_MARKERS = projects.PROJECT_MARKERS
+_is_project = projects.is_project
 
 
 def _enclosing_project(path: Path) -> Path | None:
@@ -54,6 +50,13 @@ def _enclosing_project(path: Path) -> Path | None:
         if (parent / "status.yaml").is_file():
             return parent
     return None
+
+
+def resolve_project(arg: Path, folder: Path) -> Path:
+    """`folder/arg` when `arg` is a bare project name found there, otherwise `arg` as given."""
+    if len(arg.parts) == 1 and arg.name not in (".", "..") and (folder / arg).is_dir():
+        return folder / arg
+    return arg
 
 
 def _rel(path: Path) -> str:
@@ -71,16 +74,17 @@ def check_project(project: Path, command: str) -> bool:
         log_hint(f"looked in {project.absolute()}")
         guess = PROJECTS_DIR / project.name
         if project.name and _is_project(guess) and guess.absolute() != project.absolute():
-            log_hint(f"did you mean: uv run reno {command} {_rel(guess)}")
+            log_hint(f"did you mean: {RUN} {command} {_rel(guess)}")
         else:
-            log_hint(f"pass the project folder, e.g. uv run reno {command} projects/example")
-            log_hint("create a new one with: uv run reno new <name>")
+            log_hint(f"pass a project name or folder, e.g. {RUN} {command} example")
+            log_hint(f"see the projects with: {RUN} list")
+            log_hint(f"create a new one with: {RUN} new <name>")
         return False
     if not project.is_dir():
         log_error(f"{project} is a file; `reno {command}` needs the project folder")
         parent = _enclosing_project(project)
         if parent:
-            log_hint(f"try: uv run reno {command} {_rel(parent)}")
+            log_hint(f"try: {RUN} {command} {_rel(parent)}")
         return False
     if (project / "status.yaml").is_file():
         return True
@@ -88,13 +92,13 @@ def check_project(project: Path, command: str) -> bool:
     if parent:
         log_error(f"{project} is a folder inside a project, not the project folder itself")
         log_hint(f"commands take the project root ({_rel(parent)}) and find design/, inputs/ etc. inside it")
-        log_hint(f"try: uv run reno {command} {_rel(parent)}")
+        log_hint(f"try: {RUN} {command} {_rel(parent)}")
         return False
     if _is_project(project):
         return True  # a project without status.yaml, e.g. a bare folder holding plan.yaml
     log_error(f"{project} does not look like a project folder")
     log_hint(f"expected at least one of: {', '.join(PROJECT_MARKERS)}")
-    log_hint("create one with: uv run reno new <name>   (or point at an existing project folder)")
+    log_hint(f"create one with: {RUN} new <name>   (or point at an existing project folder)")
     return False
 
 
@@ -217,7 +221,7 @@ def cmd_inputs(args: argparse.Namespace) -> int:
         return 1
     if not (args.project / "inputs").is_dir():
         log_error(f"no inputs folder: {args.project / 'inputs'} does not exist")
-        log_hint(f"re-run `uv run reno new {args.project.name}` to add missing template folders, "
+        log_hint(f"re-run `{RUN} new {args.project.name}` to add missing template folders, "
                  "then put plans, photos and notes in inputs/")
         return 1
     result = ingest(args.project, dry_run=args.dry_run, shared=SHARED_STANDARDS_DIR)
@@ -320,7 +324,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         return 1
     if not (args.project / "status.yaml").exists():
         log_error(f"no stage tracker: {args.project / 'status.yaml'} does not exist")
-        log_hint(f"re-run `uv run reno new {args.project.name}` to add it from the template")
+        log_hint(f"re-run `{RUN} new {args.project.name}` to add it from the template")
         return 1
     status = workspace.load_status(args.project)
     print(f"Project: {status.get('project')}  —  {status.get('state', 'unknown')}")
@@ -328,6 +332,88 @@ def cmd_status(args: argparse.Namespace) -> int:
         mark = {"done": "[x]", "in-progress": "[-]", "blocked": "[!]"}.get(stage["status"], "[ ]")
         note = f"  ({stage['note']})" if stage.get("note") else ""
         print(f"  {mark} {stage['id']:<16} {stage['owner']:<22} {stage['status']}{note}")
+    return 0
+
+
+def _projects_folder(folder: Path) -> list[dict] | None:
+    if not folder.is_dir():
+        log_error(f"projects folder not found: {folder}")
+        log_hint(f"looked in {folder.absolute()}")
+        log_hint("pass the folder that holds your projects with --path DIR")
+        return None
+    return projects.discover(folder)
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    found = _projects_folder(args.path)
+    if found is None:
+        return 1
+    if not found:
+        log_info(f"no projects in {_rel(args.path)}; create one with: {RUN} new <name>")
+        return 0
+    width = max(len(p["name"]) for p in found)
+    for p in found:
+        state = p.get("error") or projects.summarise(p["status"])["state"]
+        print(f"{p['name']:<{width}}  {state}")
+    return 0
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    found = _projects_folder(args.path)
+    if found is None:
+        return 1
+    if not found:
+        log_info(f"no projects in {_rel(args.path)}")
+        return 0
+    rows = [("PROJECT", "STATE", "DONE", "IN PROGRESS", "BLOCKED", "NEXT")]
+    for p in found:
+        if "error" in p:
+            rows.append((p["name"], p["error"], "", "", "", ""))
+            continue
+        s = projects.summarise(p["status"])
+        rows.append((p["name"], s["state"], f"{s['done']}/{s['total']}",
+                     ", ".join(s["in_progress"]) or "-", ", ".join(s["blocked"]) or "-", s["next"]))
+    widths = [max(len(r[i]) for r in rows if r[2] or i == 0) for i in range(len(rows[0]))]
+    for r in rows:
+        print("  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip())
+    return 0
+
+
+def _find_project(name: str, folder: Path) -> Path | None:
+    candidate = resolve_project(Path(name), folder)
+    if candidate.is_dir() and _is_project(candidate):
+        return candidate
+    log_error(f"no project '{name}' in {_rel(folder)}" + ("" if folder.is_dir() else " (folder not found)"))
+    if folder.is_dir():
+        names = [p["name"] for p in projects.discover(folder) if "error" not in p]
+        if names:
+            log_hint(f"projects there: {', '.join(names)}")
+    log_hint(f"see them all with: {RUN} list --path {_rel(folder)}")
+    log_hint("pass --path DIR, or set RENO_PROJECTS, to look in another folder")
+    return None
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    project = _find_project(args.name, args.path)
+    if project is None:
+        return 1
+    status = projects.load_status(project)
+    summary = projects.summarise(status)
+    where = _rel(project)
+    if project.is_symlink():
+        where += f" -> {os.readlink(project)}"
+    print(f"Project: {(status or {}).get('project') or project.name}")
+    print(f"Path:    {where}")
+    print(f"State:   {summary['state']}   ({summary['done']}/{summary['total']} stages done, next: {summary['next']})")
+    for stage in (status or {}).get("stages") or []:
+        mark = projects.MARKS.get(stage.get("status"), "[ ]")
+        note = f"  ({stage['note']})" if stage.get("note") else ""
+        print(f"  {mark} {stage['id']:<16} {stage.get('owner', ''):<22} {stage.get('status', '')}{note}")
+        for path, present in projects.outputs(project, stage):
+            print(f"        {'✓' if present else '·'} {path}{'' if present else '  (missing)'}")
+    options = projects.layout_options(project)
+    print(f"Plan:    {'plan.yaml' if (project / 'plan.yaml').is_file() else 'no plan.yaml yet'}")
+    print(f"Options: {', '.join(options) if options else 'none yet'}")
     return 0
 
 
@@ -375,7 +461,7 @@ def cmd_kitchen(args: argparse.Namespace) -> int:
     if not path.is_file():
         log_error(f"no kitchen layout: {path} does not exist")
         log_hint("list the units on each wall in it; format: docs/kitchens.md")
-        log_hint("for a worked example: uv run reno kitchen projects/example")
+        log_hint(f"for a worked example: {RUN} kitchen projects/example")
         return 1
     try:
         layout = kitchen.load_layout(path)
@@ -413,7 +499,7 @@ def cmd_bathroom(args: argparse.Namespace) -> int:
     if not path.is_file():
         log_error(f"no bathroom layout: {path} does not exist")
         log_hint("list the fittings on each wall in it; format: docs/bathrooms.md")
-        log_hint("for a worked example: uv run reno bathroom projects/example")
+        log_hint(f"for a worked example: {RUN} bathroom projects/example")
         return 1
     try:
         layout = bathroom.load_layout(path)
@@ -458,7 +544,7 @@ def _load_costs(project: Path, command: str) -> costs_mod.Costs | None:
         log_error(f"no cost lines: {path} does not exist")
         log_hint("it is written in the estimate stage (renovation-specialist, reno-cost-estimate skill); "
                  "format: docs/costs.md")
-        log_hint("for a worked example: uv run reno costs projects/example")
+        log_hint(f"for a worked example: {RUN} costs projects/example")
         return None
     try:
         costs = costs_mod.load_costs(project)
@@ -581,7 +667,7 @@ def cmd_override(args: argparse.Namespace) -> int:
         return 0
     costs_mod.write_overrides(args.project, changed)
     log_success(f"{'removed the override from' if args.remove else 'saved to'} {path}")
-    log_hint(f"to update the pages: uv run reno costs {_rel(args.project)} --html, or reno present")
+    log_hint(f"to update the pages: {RUN} costs {_rel(args.project)} --html, or reno present")
     return 0
 
 
@@ -592,35 +678,48 @@ def positive(value: str) -> float:
     return number
 
 
-PROJECT_HELP = ("path to the project folder: the one holding status.yaml, plan.yaml and design/, "
-                "e.g. projects/example (not its design/ sub-folder). Relative to the current "
+PROJECT_HELP = ("project name in --path, e.g. example, or a path to the project folder: the one holding "
+                "status.yaml, plan.yaml and design/, e.g. projects/example (not its design/ "
+                "sub-folder). A path is relative to the current "
                 "directory; symlinked projects work")
 
 EPILOG = """\
-examples (run from the repo root):
-  uv run reno new my-house                          scaffold projects/my-house
-  uv run reno inputs projects/my-house              classify inputs, write inputs/manifest.yaml
-  uv run reno validate projects/my-house            check plan.yaml
-  uv run reno render projects/my-house --option 2   render design/plan-option-2.yaml to SVG
-  uv run reno model projects/my-house --preview     3D model + isometric preview
-  uv run reno present projects/my-house             build presentation/ from design/presentation.yaml
-  uv run reno status projects/my-house              show stage progress
-  uv run reno costs projects/example                every cost line with its sources
-  uv run reno override projects/my-house floor-tile --vendor "My Tiles" --price 62 --vat inclusive
-                                                    use a price you found instead
-  uv run reno kitchen projects/example --draw       check a kitchen layout and draw it in 3D
-  uv run reno running-costs --gas-used 12000        compare yearly heating costs
-  uv run reno sources                               list guide facts that need re-checking
+examples (a project is named by its folder in projects/, or given as a path):
+  uv run reno areas example                      room areas and perimeters
+  uv run reno bathroom example --draw            check a bathroom layout and open it in 3D
+  uv run reno costs example                      every cost line with its sources
+  uv run reno inputs my-house                    classify inputs, write inputs/manifest.yaml
+  uv run reno kitchen example --draw             check a kitchen layout and draw it in 3D
+  uv run reno list                               the projects in projects/
+  uv run reno model my-house --preview           3D model + isometric preview
+  uv run reno new my-house                       scaffold projects/my-house
+  uv run reno override my-house floor-tile --vendor "My Tiles" --price 62 --vat inclusive
+                                                 use a price you found instead
+  uv run reno present my-house                   build presentation/ from design/presentation.yaml
+  uv run reno render my-house --option 2         render design/plan-option-2.yaml to SVG
+  uv run reno review my-house                    check the plan against its source image
+  uv run reno running-costs --gas-used 12000     compare yearly heating costs
+  uv run reno show my-house                      one project's stages, outputs and options
+  uv run reno sources                            list guide facts that need re-checking
+  uv run reno status my-house                    show stage progress
+  uv run reno summary                            progress of every project in projects/
+  uv run reno validate my-house                  check plan.yaml
+  uv run reno validate projects/my-house         a path works too (relative to the current directory)
+  uv run reno validate my-house --path ~/houses  look for projects in another folder
 
-every command except `new`, `running-costs` and `sources` takes the project folder,
-never a sub-folder or a file.
+a project is the project folder itself, never a sub-folder or a file. every command
+except `running-costs` and `sources` takes --path DIR, the folder holding the projects.
 run `uv run reno <command> -h` for a command's options. workflow: docs/workflow.md
 """
 
 
+PATH_HELP = ("folder that holds the projects (default: $RENO_PROJECTS if set, otherwise the repo's "
+             "projects/, or ./projects for the compiled reno)")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="reno", description="Renovation project tooling for a project "
-                                "workspace under projects/<name>/.", epilog=EPILOG,
+                                "workspace under projects/<name>/.", epilog=EPILOG.replace("uv run reno", RUN),
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True, metavar="<command>")
 
@@ -629,6 +728,8 @@ def build_parser() -> argparse.ArgumentParser:
                             formatter_class=argparse.RawDescriptionHelpFormatter)
         if project:
             sp.add_argument("project", type=Path, help=PROJECT_HELP)
+        if project or name in ("list", "show", "summary"):
+            sp.add_argument("--path", type=Path, default=PROJECTS_DIR, metavar="DIR", help=PATH_HELP)
         sp.set_defaults(func=fn)
         return sp
 
@@ -671,6 +772,16 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--dry-run", action="store_true", help="show what would be written")
 
     add("status", "show pipeline stage status", cmd_status, "print the stages in <project>/status.yaml.")
+
+    li = add("list", "list the projects in a folder", cmd_list,
+             "list each project in --path with its state.", project=False)
+    sh = add("show", "show one project: stages, outputs and layout options", cmd_show,
+             "show a project's stages, whether each stage's outputs exist, and its layout options.\n"
+             "NAME is a project in --path, or a path to a project folder.", project=False)
+    sh.add_argument("name", metavar="NAME", help="project name, e.g. example")
+    su = add("summary", "one line of stage progress per project", cmd_summary,
+             "show each project's state, stages done, in progress and blocked, and the next stage.",
+             project=False)
 
     co = add("costs", "break costs down line by line, with sources for low, medium and high", cmd_costs,
              "price <project>/estimate/costs.yaml, with any overrides, and show where every figure comes from.\n"
@@ -742,14 +853,21 @@ def build_parser() -> argparse.ArgumentParser:
             "create projects/<name>/ from templates/project/. safe to re-run: existing files are kept\n"
             "and only missing ones are added.", project=False)
     n.add_argument("name", help="kebab-case project name, e.g. my-house")
-    n.add_argument("--projects-dir", type=Path, default=PROJECTS_DIR,
-                   help="where to create it (default: the repo's projects/)")
+    n.add_argument("--path", "--projects-dir", dest="projects_dir", type=Path, default=PROJECTS_DIR,
+                   metavar="DIR", help=PATH_HELP)
     n.add_argument("--dry-run", action="store_true", help="show what would be created")
+    # List the commands alphabetically in --help, whatever order they are added in above.
+    sub._choices_actions.sort(key=lambda a: a.dest)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if getattr(args, "project", None) is not None:
+        bare = len(args.project.parts) == 1 and args.project.name not in (".", "..")
+        args.project = resolve_project(args.project, args.path)
+        if bare and not args.project.exists() and _find_project(str(args.project), args.path) is None:
+            return 1
     return args.func(args)
 
 

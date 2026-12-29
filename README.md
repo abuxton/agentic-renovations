@@ -49,21 +49,37 @@ claude                                # then: "Use the project-manager agent to 
 
 | Command | Purpose |
 |---|---|
-| `reno new <name> [--dry-run]` | Scaffold a project workspace (idempotent, never overwrites) |
-| `reno inputs <project>` | Classify inputs into `inputs/manifest.yaml`; DOCX→MD, SVG→PNG, HEIC→JPEG |
-| `reno validate <project> [--option N]` | Validate `plan.yaml` (schema + reference checks) |
 | `reno areas <project>` | Room areas, perimeters and total floor area |
-| `reno render <project>` | Render the plan to SVG for checking against the source |
-| `reno model <project> [--format gltf\|obj\|all] [--level ID] [--preview]` | Extrude the plan to a 3D model (one level with `--level`) |
-| `reno review <project> [--option N]` | HTML page to check the digitised plan against the source sheet, floor by floor |
-| `reno present <project>` | Presentation site: overview, option and phase pages with change-highlighted plans, timeline and costs ([docs](docs/presentation.md)) |
-| `reno kitchen <project> [--draw]` | Check a kitchen layout and count its units. `--draw` fetches an optional tool and makes a 3D page ([docs](docs/kitchens.md)) |
 | `reno bathroom <project> [--draw]` | Check a bathroom layout. `--draw` fetches an optional 3D planner and starts it ([docs](docs/bathrooms.md)) |
-| `reno status <project>` | Show pipeline stage status |
+| `reno costs <project> [--option ID] [--brief] [--html]` | Every cost line with its low, medium and high figures and where each came from ([below](#costs-you-can-check)) |
+| `reno inputs <project>` | Classify inputs into `inputs/manifest.yaml`; DOCX→MD, SVG→PNG, HEIC→JPEG |
+| `reno kitchen <project> [--draw]` | Check a kitchen layout and count its units. `--draw` fetches an optional tool and makes a 3D page ([docs](docs/kitchens.md)) |
+| `reno list [--path DIR]` | List the projects in a folder, with each one's state |
+| `reno model <project> [--format gltf\|obj\|all] [--level ID] [--preview]` | Extrude the plan to a 3D model (one level with `--level`) |
+| `reno new <name> [--dry-run]` | Scaffold a project workspace (idempotent, never overwrites) |
+| `reno override <project> <line> --vendor NAME --price GBP` | Use a price you found instead of the sourced one; `--remove` goes back |
+| `reno present <project>` | Presentation site: overview, option and phase pages with change-highlighted plans, timeline and costs ([docs](docs/presentation.md)) |
+| `reno render <project>` | Render the plan to SVG for checking against the source |
+| `reno review <project> [--option N]` | HTML page to check the digitised plan against the source sheet, floor by floor |
 | `reno running-costs --gas-used KWH` or `--heat KWH` | Compare yearly heating costs for gas, a heat pump and direct electric. Add `--gas` and `--electricity` for your own rates |
+| `reno show <name> [--path DIR]` | One project: its stages, whether each stage's outputs exist, and its layout options. `<name>` can also be a path to the project folder |
 | `reno sources [--within DAYS] [--strict]` | List guide facts that have expired, end soon or need re-checking |
+| `reno status <project>` | Show pipeline stage status |
+| `reno summary [--path DIR]` | One row per project: stages done, in progress and blocked, and the next stage |
+| `reno validate <project> [--option N]` | Validate `plan.yaml` (schema + reference checks) |
 
-Where a command takes `<project>`, it is always the project folder itself, the one holding `status.yaml` and `design/` (e.g. `projects/my-house`). It is never a sub-folder like `design/` or a file inside it. The path is relative to your current directory. A project folder symlinked into `projects/` works. Run `uv run reno` from the repo root, or use `uv run --project <repo> reno …` from elsewhere: `uv` resolves a symlink to its real location, outside the repo, and then cannot find `reno`. If you get the path wrong, the error says what was expected and gives the command to run. `uv run reno -h` and `uv run reno <command> -h` show examples and options.
+Where a command takes `<project>`, give the project's name (`reno validate my-house`), which is looked up in `projects/`. You can also give a path to the project folder (`projects/my-house`, or `.` from inside it), relative to your current directory. Either way it is the project folder itself, the one holding `status.yaml` and `design/`, never a sub-folder like `design/` or a file inside it. Every command that takes a project, and `new`, `list`, `show` and `summary`, also takes `--path DIR` to use another folder of projects. It defaults to `$RENO_PROJECTS` if you set it, otherwise the repo's `projects/`, or `./projects` for the compiled `reno`. With the compiled `reno`, add `export RENO_PROJECTS=<repo>/projects` to your shell profile to use project names from any folder. A project folder symlinked into `projects/` works. Run `uv run reno` from the repo root, or use `uv run --project <repo> reno …` from elsewhere: `uv` resolves a symlink to its real location, outside the repo, and then cannot find `reno`. If you get the path wrong, the error says what was expected and gives the command to run. `uv run reno -h` and `uv run reno <command> -h` show examples and options.
+
+### Run `reno` without `uv`
+
+`make install` compiles `reno` into one stand-alone executable (with [PyInstaller](https://pyinstaller.org), fetched for the build only) and copies it to `~/.local/bin`. After that, `reno summary` works from any folder, with no `uv` or Python environment needed. It bundles the schema, the project template and `data/`, so rebuild with `make install` after changing those or the code. The binary creates new projects in `./projects`, and its error hints say `reno …` rather than `uv run reno …`. It runs only on the kind of machine it was built on (for example, Apple silicon macOS).
+
+```bash
+make install                      # build dist/reno and copy it to ~/.local/bin
+make install BINDIR=/usr/local/bin
+make uninstall                    # remove it again
+make clean                        # remove build/ and dist/
+```
 
 The 3D model is built from `plan.yaml`: walls are extruded with door and window openings cut out, floors are shaded by room type, windows are glazed, and walls whose load-bearing status is **unknown** are shown in rust so they stand out. Open the `.gltf` in Blender, Sweet Home 3D (via OBJ), macOS Reality Converter, or any web glTF viewer.
 
@@ -118,7 +134,7 @@ The sourced figures are kept, and `--remove` goes back to them. Add `--html` to 
 This repo uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven changes (`openspec/`) and Conventional Commits.
 
 ```bash
-uv run pytest
+make test        # or: uv run python -m pytest
 openspec list
 ```
 

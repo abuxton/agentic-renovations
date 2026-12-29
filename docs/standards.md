@@ -87,3 +87,4 @@ Example: [the example kitchen before and after its standards](../projects/exampl
 - An agent does the check by reading. `reno kitchen` checks that units fit, not your standards.
 - `kitchen.yaml` has no kind for a raised oven or a bin unit, so those are told apart by `name`. Colours and materials are in `concept.md`, not the layout.
 - Look and feel is a judgement, so confirm those rows yourself.
+- The stand-alone `reno` from `make install` looks for `sources/design-docs/` beside your projects folder: `$RENO_PROJECTS` if set, or `./projects`. Run it from the repo root, or set `RENO_PROJECTS` to the repo's `projects/`.

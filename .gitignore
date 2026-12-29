@@ -28,3 +28,7 @@ projects/example/design/*-floorcery.json
 # A household's own design standards are private. Only the folder's README is tracked.
 sources/design-docs/*
 !sources/design-docs/README.md
+
+# Stand-alone build output (make build)
+build/
+dist/

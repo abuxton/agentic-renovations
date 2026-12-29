@@ -19,7 +19,7 @@ An agent team that turns a UK house floor plan and photos into a renovation desi
 | `.claude/agents/` | project-manager, architect, renovation-specialist, interior-designer |
 | `.claude/skills/reno-*/` | Stage procedures |
 | `schemas/plan.schema.json` | Geometry model |
-| `src/reno/` | CLI: `new`, `inputs`, `validate`, `areas`, `render`, `model`, `status`, `kitchen`, `bathroom`, `costs`, `override`, `running-costs`, `sources` |
+| `src/reno/` | CLI: `new`, `inputs`, `validate`, `areas`, `render`, `model`, `status`, `list`, `show`, `summary`, `kitchen`, `bathroom`, `costs`, `override`, `running-costs`, `sources` |
 | `templates/project/` | Workspace template, including `delivery/` (approvals to handover) |
 | `data/rate-cards/` | Cost rates (sample is illustrative only) |
 | `data/energy-prices.yaml`, `data/dated-facts.yaml` | Dated energy rates, and guide facts that expire. Update both when `uv run reno sources` flags them |
@@ -31,4 +31,4 @@ An agent team that turns a UK house floor plan and photos into a renovation desi
 | `openspec/changes/` | Active changes. Phase 1: `establish-renovation-agent-team`; Phase 2: `add-first-fix-trade-agents` |
 
 ## Developing
-`uv sync && uv run pytest`. Scripts are idempotent; anything that writes supports `--dry-run`. Temporary files go in `./tmp/` (git-ignored).
+`uv sync && make test`; `make install` puts a compiled `reno` on the PATH. Scripts are idempotent; anything that writes supports `--dry-run`. Temporary files go in `./tmp/` (git-ignored).
