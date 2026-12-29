@@ -29,7 +29,7 @@ flowchart LR
 - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
 - **Projects** live in `projects/<name>/`. Real client projects are git-ignored wholesale; only `projects/example/` is tracked.
 
-See [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans, [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
+See [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans, [docs/standards.md](docs/standards.md) for giving the team your own design rules, [docs/workflow.md](docs/workflow.md) for stages and hand-offs, and [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
 
 ## Quick start
 
@@ -40,6 +40,7 @@ uv sync
 uv run reno new my-house              # scaffold projects/my-house/ (git-ignored)
 # plans (jpg/png/gif/svg) → inputs/plans/   photos → inputs/photos/
 # descriptions (txt/md/docx) → inputs/notes/   requested changes → inputs/changes/
+# your own design rules (optional) → inputs/standards/
 uv run reno inputs projects/my-house  # classify inputs, convert docx/svg/heic
 claude                                # then: "Use the project-manager agent to start projects/my-house"
 ```

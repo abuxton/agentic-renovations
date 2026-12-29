@@ -8,7 +8,7 @@ description: Produce 2–3 UK layout options for a renovation from plan.yaml, th
 Owner: **architect**. Output: `design/plan-option-<n>.yaml` (+ `.svg`, `.gltf`, `-3d.svg`), `design/layouts.md`.
 
 ## Steps
-1. Read the brief goals, survey retain items and accepted/proposed CRs.
+1. Read the brief goals, survey retain items, accepted/proposed CRs and any `inputs/standards/` files for the rooms in scope (rules: `docs/standards.md`). Meet every "must", or say in `layouts.md` which one an option breaks and why.
 2. Draft options that differ in kind, not tweaks:
    - **A, light touch:** keep the structure, reconfigure fit-out.
    - **B, open up:** remove or widen internal walls.

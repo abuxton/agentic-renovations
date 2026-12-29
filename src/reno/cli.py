@@ -225,7 +225,7 @@ def cmd_inputs(args: argparse.Namespace) -> int:
     for e in result.entries:
         if e["status"] == "present":
             extra = f"  → {', '.join(e['derived'])}" if e["derived"] else ""
-            log_info(f"{prefix}{e['role']:<15} {e['file']}{extra}")
+            log_info(f"{prefix}{e['role']:<17} {e['file']}{extra}")
     for key in result.missing:
         print(f"⚠ missing (listed in manifest, not on disk): {key}", file=sys.stderr)
     for key, hint in result.unsupported:

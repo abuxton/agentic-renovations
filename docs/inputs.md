@@ -9,6 +9,7 @@ All projects are UK-based and metric. Put files under `projects/<name>/inputs/`,
 | `photos/` | Room photos, mapped in `photos/index.yaml` | JPG, PNG, GIF, HEIC | `photo` |
 | `notes/` | Descriptions of the house | TXT, MD, DOCX | `description` |
 | `changes/` | Requested changes and wish lists | TXT, MD, DOCX | `change-request` |
+| `standards/` | Your rules for every design: `house.md`, or one file per room such as `kitchen.md` ([guide](standards.md)) | MD, TXT, DOCX | `design-standards` |
 | `notes/listing.md` | Property listing URL (estate agent/portal), fetched at intake | MD | `description` |
 
 `reno inputs` writes `inputs/manifest.yaml` (edit roles freely; re-runs keep your edits; set `role: superseded` to keep a file but have agents and `reno review` ignore it) and agent-readable derivatives in `inputs/derived/`:

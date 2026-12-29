@@ -25,6 +25,7 @@ Write `design/presentation.yaml` (format: `docs/presentation.md`). Link each opt
 | Honesty | Estimates labelled indicative; hazards "suspected"; unknown walls flagged |
 | UK fit | Nation-specific regulatory references; metric; GBP incl. VAT |
 | Coherence | Concept, schedule and estimate all use the selected option |
+| Standards | If `inputs/standards/` has files, `design/standards-check.md` covers every rule, and each broken "must" is approved in `decisions.md` |
 | Links | Every relative link resolves: `uv run python scripts/check_links.py package/README.md` (run from the repo root with the project path) |
 
 Then set `status.yaml` → `state: package-ready`, package stage `done`.

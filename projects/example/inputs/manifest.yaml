@@ -8,3 +8,7 @@ files:
   role: description
   derived: []
   status: present
+- file: standards/kitchen.md
+  role: design-standards
+  derived: []
+  status: present

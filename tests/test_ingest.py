@@ -32,6 +32,14 @@ def test_classify_by_folder_extension_and_name():
     assert classify(Path("floorplan.gif")) == "plan"
 
 
+def test_classify_design_standards():
+    assert classify(Path("standards/kitchen.md")) == "design-standards"
+    assert classify(Path("standards/house.docx")) == "design-standards"
+    assert classify(Path("standards/moodboard.png")) is None
+    assert classify(Path("kitchen-standards.md")) == "design-standards"
+    assert classify(Path("notes/standards.md")) == "description"  # the folder wins
+
+
 def test_docx_to_markdown(tmp_path):
     doc = tmp_path / "d.docx"
     make_docx(doc)
