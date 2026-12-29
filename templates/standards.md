@@ -2,7 +2,8 @@
 
 <!--
 Your rules for every design of this room. Delete what you don't need and write in your own words.
-Save as inputs/standards/<room id>.md, or as inputs/standards/house.md for rules that cover every room.
+Name the file after the room (kitchen.md), or house.md for rules that cover every room.
+Save it in sources/design-docs/ for every project, or in a project's inputs/standards/ for that one.
 Start each rule with "Must" (a design that breaks it comes back to you) or "Prefer" (the designer may trade it off, and says so).
 Give each rule an ID, so designs can cite it. Never reuse an ID. Full guide: docs/standards.md
 -->

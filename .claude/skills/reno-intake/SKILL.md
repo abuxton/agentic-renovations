@@ -14,7 +14,7 @@ Owner: **project-manager**. Output: `brief.md`, `inputs/manifest.yaml`, `inputs/
    - `inputs/photos/`: room photos (JPG, PNG, GIF, HEIC).
    - `inputs/notes/`: descriptions of the house (TXT, MD, DOCX).
    - `inputs/changes/`: requested changes (TXT, MD, DOCX).
-   - `inputs/standards/`: the household's own design rules (MD, TXT, DOCX), if they have any. Format: `docs/standards.md`.
+   - `inputs/standards/`: the household's own design rules (MD, TXT, DOCX), if they differ from the shared ones in `sources/design-docs/`. Format: `docs/standards.md`.
    - A property listing URL (estate agent or portal): save it in `inputs/notes/listing.md`.
 3. `uv run reno inputs projects/<name>`. Read the warnings, fix roles in `inputs/manifest.yaml` with the user, re-run. For unsupported files, pass on the conversion hint (PDF → the `document-conversion` skill).
 4. Read every input: images directly, DOCX/SVG through `inputs/derived/`.
@@ -33,7 +33,7 @@ For each line, trace its full length and list **every** room or space it crosses
 Record each request, from documents and confirmed marks, as `CR-nnn` in `changes.md`: source, the client's words, affected rooms/walls, owner, flags (structural / building control / planning / party wall / Gas Safe / electrical certification), status `proposed`.
 
 ## Design standards (optional)
-If `inputs/standards/` has files, read them and list for the user anything that clashes with the brief, with another standards file, or that can't be checked as written. Agree the fix with the user. Never edit their rules without asking. If there are none and the user describes rules they always want, offer to write them up from `templates/standards.md`.
+`reno inputs` lists the standards that apply, from `sources/design-docs/` (every project) and `inputs/standards/` (this one). Tell the user which shared files are being applied. Read them all and list for the user anything that clashes with the brief, with another standards file, or that can't be checked as written. Agree the fix with the user. Never edit their rules without asking. If there are none and the user describes rules they always want, offer to write them up from `templates/standards.md`, and ask whether they are for every project or this one. Shared files are private: never copy their content into tracked files.
 
 ## 4. Brief
 Fill `brief.md`. Use the `to-questionnaire` skill if many answers are missing, and `grilling` to stress-test goals against budget. Required before intake is done:

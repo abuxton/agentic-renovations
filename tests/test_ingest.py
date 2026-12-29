@@ -108,3 +108,26 @@ def test_dry_run_writes_nothing(tmp_path):
     ingest(project, dry_run=True)
     assert not (project / "inputs" / "manifest.yaml").exists()
     assert not (project / "inputs" / "derived").exists()
+
+
+def test_shared_standards_apply_to_every_project(tmp_path):
+    project, shared = _project(tmp_path), tmp_path / "sources" / "design-docs"
+    shared.mkdir(parents=True)
+    for name in ("README.md", "kitchen.md", "house.md", "moodboard.png"):
+        (shared / name).write_text("x")
+    path = project / "inputs" / "manifest.yaml"
+
+    def listed():
+        files = yaml.safe_load(path.read_text())["files"]
+        return {e["file"]: e["role"] for e in files if e.get("shared")}
+
+    ingest(project, shared=shared)
+    assert listed() == {"sources/design-docs/house.md": "design-standards",
+                        "sources/design-docs/kitchen.md": "design-standards"}
+
+    # One project can opt out, and a shared file that is removed isn't reported as missing.
+    path.write_text(path.read_text().replace("house.md\n  role: design-standards", "house.md\n  role: superseded"))
+    (shared / "kitchen.md").unlink()
+    result = ingest(project, shared=shared)
+    assert listed() == {"sources/design-docs/house.md": "superseded"}
+    assert result.missing == []

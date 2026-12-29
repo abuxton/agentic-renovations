@@ -2,6 +2,7 @@
 
 - [x] 1.1 Classify `inputs/standards/` files as `design-standards`
 - [x] 1.2 Add the folder to the project template, and a blank standards template
+- [x] 1.3 Read shared standards from `sources/design-docs/`, and git-ignore them
 
 ## 2. Content
 

@@ -133,7 +133,15 @@ def heic_to_jpeg(src: Path, dest: Path) -> bool:
     )
 
 
-def ingest(project: Path, dry_run: bool = False) -> IngestResult:
+def shared_standards(folder: Path) -> list[Path]:
+    """Standards for every project, from sources/design-docs/. The README there is ours, not a standard."""
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.suffix.lower() in (".md", ".txt") and p.stem.lower() != "readme")
+
+
+def ingest(project: Path, dry_run: bool = False, shared: Path | None = None) -> IngestResult:
+    """Classify the project's inputs. `shared` is the folder of standards that apply to every project."""
     inputs = project / "inputs"
     derived_dir = inputs / "derived"
     manifest_path = inputs / "manifest.yaml"
@@ -192,7 +200,16 @@ def ingest(project: Path, dry_run: bool = False) -> IngestResult:
         result.entries.append(entry)
         result.derived += entry["derived"]
 
+    for path in shared_standards(shared) if shared else []:
+        key = f"{shared.parent.name}/{shared.name}/{path.name}"  # relative to the repository, not to inputs/
+        seen.add(key)
+        entry = {"file": key, "role": "design-standards", "shared": True, "derived": []}
+        entry.update({k: v for k, v in previous.get(key, {}).items() if k not in ("derived", "status")})
+        result.entries.append({**entry, "status": "present"})
+
     for key, old in previous.items():
+        if key not in seen and old.get("shared"):
+            continue  # removed from the shared folder: nothing is missing from this project
         if key not in seen:
             result.missing.append(key)
             result.entries.append({**old, "status": "missing"})

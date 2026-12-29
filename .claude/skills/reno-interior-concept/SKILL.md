@@ -5,7 +5,7 @@ description: Create the interior design concept for the selected layout. Style d
 
 # Interior concept and schedule
 
-Owner: **interior-designer**. Inputs: brief (style, dislikes, must-keep), survey retain items, the selected option from `decisions.md`, and any `inputs/standards/` files for the rooms in scope (rules: `docs/standards.md`). Where there are standards, cite the rule ID beside each choice that follows one. Output: `design/concept.md`, `design/schedule.yaml`.
+Owner: **interior-designer**. Inputs: brief (style, dislikes, must-keep), survey retain items, the selected option from `decisions.md`, and any design standards for the rooms in scope (`design-standards` in `inputs/manifest.yaml`, shared or the project's own; rules: `docs/standards.md`). Where there are standards, cite the rule ID beside each choice that follows one. Output: `design/concept.md`, `design/schedule.yaml`.
 
 ## concept.md
 1. **Direction:** 2–3 sentences plus 5 keywords. Explain how it answers the brief and works with retained features.

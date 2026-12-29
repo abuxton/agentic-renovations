@@ -40,7 +40,7 @@ flowchart TD
 
 State lives in `status.yaml`; decisions in `decisions.md`; requested changes in `changes.md`. Hand-offs are files, never chat-only context.
 
-**Design standards** (optional) are the household's own rules, in `inputs/standards/`. When there are any, the architect and interior designer follow them, and the project manager checks each layout and the concept against them in `design/standards-check.md`. See [standards.md](standards.md).
+**Design standards** (optional) are the household's own rules, in `sources/design-docs/` for every project or `inputs/standards/` for one. When there are any, the architect and interior designer follow them, and the project manager checks each layout and the concept against them in `design/standards-check.md`. See [standards.md](standards.md).
 
 ## After the package
 

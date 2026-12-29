@@ -25,7 +25,7 @@ An agent team that turns a UK house floor plan and photos into a renovation desi
 | `data/energy-prices.yaml`, `data/dated-facts.yaml` | Dated energy rates, and guide facts that expire. Update both when `uv run reno sources` flags them |
 | `docs/kitchens.md` | Kitchen layouts, their quantities, and the optional 3D drawing. Never commit or publish `*-3d.html` |
 | `docs/bathrooms.md` | Bathroom layouts and the optional 3D planner |
-| `docs/standards.md`, `templates/standards.md` | The household's own design rules, an optional input per project. Never build one household's rules into `reno` or the skills |
+| `sources/design-docs/` | The household's own design rules for every project, one file per room. Private and git-ignored. A project's `inputs/standards/` overrides them. Guide: `docs/standards.md`. Never build one household's rules into `reno` or the skills |
 | `docs/` | Workflow, inputs, tooling catalogue, spikes |
 | `docs/guides/` | UK renovation guides for homeowners, with dated sources. Re-check fees, VAT and regulations before quoting them |
 | `openspec/changes/` | Active changes. Phase 1: `establish-renovation-agent-team`; Phase 2: `add-first-fix-trade-agents` |

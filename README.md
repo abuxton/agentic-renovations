@@ -40,7 +40,7 @@ uv sync
 uv run reno new my-house              # scaffold projects/my-house/ (git-ignored)
 # plans (jpg/png/gif/svg) → inputs/plans/   photos → inputs/photos/
 # descriptions (txt/md/docx) → inputs/notes/   requested changes → inputs/changes/
-# your own design rules (optional) → inputs/standards/
+# your own design rules (optional) → sources/design-docs/ for every project, inputs/standards/ for this one
 uv run reno inputs projects/my-house  # classify inputs, convert docx/svg/heic
 claude                                # then: "Use the project-manager agent to start projects/my-house"
 ```

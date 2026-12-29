@@ -1,19 +1,39 @@
 # Design standards
 
-A standards document holds your own rules for a design: what a room must always include, the components you always want, and how it should look. It is an input, like your photos and notes. `reno` has no standards of its own, so different projects can have different ones, or none.
+A standards document holds your own rules for a design: what a room must always include, the components you always want, and how it should look. It is an input, like your photos and notes. `reno` has no standards of its own.
 
 ## Write one
 
 ```bash
-cp templates/standards.md projects/my-house/inputs/standards/kitchen.md
+cp templates/standards.md sources/design-docs/kitchen.md
 ```
 
-| File in `inputs/standards/` | Covers |
+**Where it goes** decides which projects it covers:
+
+| Folder | Covers |
+|---|---|
+| `sources/design-docs/` | every project |
+| `projects/<name>/inputs/standards/` | that project only |
+
+**The file name** decides which room it covers, in either folder:
+
+| File | Covers |
 |---|---|
 | `house.md` | every room |
-| `<room>.md`, such as `kitchen.md` | one room. Use the room's `id` or `type` from `plan.yaml` |
+| `<room>.md`, such as `kitchen.md` or `bathroom.md` | rooms with that `type` or `id` in `plan.yaml` |
 
-Start with one file and split it when it gets long. To use the same standards on another project, copy the file across.
+Run `uv run reno inputs projects/<name>` after adding one. It lists the standards that apply in `inputs/manifest.yaml`. Start with one file and split it when it gets long.
+
+**Private by default:** git ignores everything in `sources/design-docs/` except its README, so your standards stay on your computer. Back them up yourself.
+
+## Change a default for one project
+
+Both sets of standards apply, so the project's file only needs the differences:
+
+- **Change a rule:** use the same ID. The project's version replaces the shared one.
+- **Drop a rule:** use the same ID and write "Not used here".
+- **Add a rule:** use a new ID, such as K-50, so it doesn't replace one by accident.
+- **Ignore a whole shared file:** set `role: superseded` on it in the project's `inputs/manifest.yaml`.
 
 Example: [the example project's kitchen standards](../projects/example/inputs/standards/kitchen.md).
 
@@ -30,8 +50,9 @@ Example: [the example project's kitchen standards](../projects/example/inputs/st
 
 1. Safety, building regulations and the manufacturer's instructions always win.
 2. The brief comes next. It is about this house, including what must stay and what you can spend.
-3. A room's file beats `house.md`.
-4. *Must* beats *prefer*.
+3. The project's own standards beat the shared ones.
+4. A room's file beats `house.md`.
+5. *Must* beats *prefer*.
 
 A clash is reported to you, not settled quietly.
 
